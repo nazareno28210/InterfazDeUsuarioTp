@@ -245,6 +245,8 @@ document.addEventListener('DOMContentLoaded', () => {
   // 5. Make Input fields editable so the user can type into search bars and checkout forms
   if (!window.CapacitadosCheckoutActive) {
     document.querySelectorAll('[data-name="Input"], [data-name*="Input"]').forEach((inputBox) => {
+      const nid = inputBox.getAttribute('data-node-id') || '';
+      if (window.CapacitadosFiltersActive && (nid === '32:6287' || nid === '32:7092')) return;
       if (inputBox.tagName === 'INPUT' || inputBox.querySelector('input')) return;
       const textLeaf =
         inputBox.querySelector('p') ||

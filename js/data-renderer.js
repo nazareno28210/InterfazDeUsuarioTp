@@ -20,18 +20,34 @@
 
   async function loadCursos() {
     if (cursosCache) return cursosCache;
-    const res = await fetch(dataPrefix + 'cursos.json');
-    if (!res.ok) throw new Error('No se pudo cargar cursos.json');
-    cursosCache = await res.json();
-    return cursosCache;
+    try {
+      const res = await fetch(dataPrefix + 'cursos.json');
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      cursosCache = await res.json();
+      return cursosCache;
+    } catch (err) {
+      if (window.__CAPACITADOS_FALLBACK__?.cursos) {
+        cursosCache = window.__CAPACITADOS_FALLBACK__.cursos;
+        return cursosCache;
+      }
+      throw err;
+    }
   }
 
   async function loadAcademias() {
     if (academiasCache) return academiasCache;
-    const res = await fetch(dataPrefix + 'academias.json');
-    if (!res.ok) throw new Error('No se pudo cargar academias.json');
-    academiasCache = await res.json();
-    return academiasCache;
+    try {
+      const res = await fetch(dataPrefix + 'academias.json');
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      academiasCache = await res.json();
+      return academiasCache;
+    } catch (err) {
+      if (window.__CAPACITADOS_FALLBACK__?.academias) {
+        academiasCache = window.__CAPACITADOS_FALLBACK__.academias;
+        return academiasCache;
+      }
+      throw err;
+    }
   }
 
   function getSavedBookmarks() {

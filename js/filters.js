@@ -606,12 +606,30 @@
     applyAcademiasFilters();
   }
 
-  // Escuchar los eventos disparados por data-renderer.js al terminar el fetch()
-  document.addEventListener('capacitados:cursosLoaded', (e) => {
-    if (e.detail?.cursos) initCursosFilters(e.detail.cursos);
-  });
+  let cursosInitialized = false;
+  let academiasInitialized = false;
 
-  document.addEventListener('capacitados:academiasLoaded', (e) => {
-    if (e.detail?.academias) initAcademiasFilters(e.detail.academias);
-  });
+  async function bootFilters() {
+    const page = document.body.getAttribute('data-page') || '';
+    if (!window.CapacitadosData) return;
+    try {
+      if (page === 'explorar-cursos.html' && !cursosInitialized) {
+        cursosInitialized = true;
+        const cursos = await window.CapacitadosData.loadCursos();
+        initCursosFilters(cursos);
+      } else if (page === 'academias.html' && !academiasInitialized) {
+        academiasInitialized = true;
+        const academias = await window.CapacitadosData.loadAcademias();
+        initAcademiasFilters(academias);
+      }
+    } catch (err) {
+      console.warn('[capacitados.ar] Error al inicializar filtros:', err);
+    }
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', bootFilters);
+  } else {
+    bootFilters();
+  }
 })();
