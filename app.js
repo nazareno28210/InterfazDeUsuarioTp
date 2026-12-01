@@ -136,6 +136,8 @@ document.addEventListener('DOMContentLoaded', () => {
   candidates.forEach((el) => {
     if (el.closest('.proto-dock')) return;
     if (el.hasAttribute('data-wired')) return;
+    const elNodeId = el.getAttribute('data-node-id') || '';
+    if (window.CapacitadosFiltersActive && (elNodeId === '32:6290' || elNodeId === '32:7095')) return;
 
     const txt = cleanText(el);
     const dname = el.getAttribute('data-name') || '';
@@ -445,46 +447,50 @@ document.addEventListener('DOMContentLoaded', () => {
 
   // Static visual checkmark behavior for all checkboxes across all screens
   // (Only Gastronomía Argentina 32:6452 on explorar-cursos.html swaps the catalog view)
-  document.querySelectorAll('input.real-checkbox').forEach((cb) => {
-    const initLbl = cb.closest('label');
-    if (initLbl && cb.checked && cb.closest('[data-name*="Sidebar Filters"]')) {
-      initLbl.classList.add('filter-label-active');
-    }
-    cb.addEventListener('change', () => {
-      const nid = cb.getAttribute('data-node-id');
-      const lbl = cb.closest('label');
-      if (lbl && cb.closest('[data-name*="Sidebar Filters"]')) {
-        lbl.classList.toggle('filter-label-active', cb.checked);
+  if (!(window.CapacitadosFiltersActive && currentPage === 'explorar-cursos.html')) {
+    document.querySelectorAll('input.real-checkbox').forEach((cb) => {
+      const initLbl = cb.closest('label');
+      if (initLbl && cb.checked && cb.closest('[data-name*="Sidebar Filters"]')) {
+        initLbl.classList.add('filter-label-active');
       }
-      if (currentPage === 'explorar-cursos.html' && nid === '32:6452') {
-        setGastronomiaFilter(cb.checked);
-      }
-    });
-  });
-
-  document.querySelectorAll('[data-node-id="32:6335"], [data-node-id="32:6356"], [data-node-id="32:5565"], [data-node-id="32:5567"]').forEach((resetBtn) => {
-    resetBtn.setAttribute('data-interactive', 'true');
-    resetBtn.addEventListener('click', (e) => {
-      e.preventDefault();
-      document.querySelectorAll('[data-name*="Sidebar Filters"] input.real-checkbox').forEach((cb) => {
-        cb.checked = false;
+      cb.addEventListener('change', () => {
+        const nid = cb.getAttribute('data-node-id');
         const lbl = cb.closest('label');
-        if (lbl) lbl.classList.remove('filter-label-active');
+        if (lbl && cb.closest('[data-name*="Sidebar Filters"]')) {
+          lbl.classList.toggle('filter-label-active', cb.checked);
+        }
+        if (currentPage === 'explorar-cursos.html' && nid === '32:6452') {
+          setGastronomiaFilter(cb.checked);
+        }
       });
-      document.querySelectorAll('select.real-select').forEach((sel) => {
-        sel.selectedIndex = 0;
-        sel.classList.remove('select-has-value');
-      });
-      const rangeInput = document.querySelector('input.real-range');
-      if (rangeInput) {
-        rangeInput.value = '45000';
-        rangeInput.dispatchEvent(new Event('input'));
-      }
-      if (currentPage === 'explorar-cursos.html') {
-        setGastronomiaFilter(false);
-      }
     });
-  });
+  }
+
+  if (!(window.CapacitadosFiltersActive && currentPage === 'explorar-cursos.html')) {
+    document.querySelectorAll('[data-node-id="32:6335"], [data-node-id="32:6356"], [data-node-id="32:5565"], [data-node-id="32:5567"]').forEach((resetBtn) => {
+      resetBtn.setAttribute('data-interactive', 'true');
+      resetBtn.addEventListener('click', (e) => {
+        e.preventDefault();
+        document.querySelectorAll('[data-name*="Sidebar Filters"] input.real-checkbox').forEach((cb) => {
+          cb.checked = false;
+          const lbl = cb.closest('label');
+          if (lbl) lbl.classList.remove('filter-label-active');
+        });
+        document.querySelectorAll('select.real-select').forEach((sel) => {
+          sel.selectedIndex = 0;
+          sel.classList.remove('select-has-value');
+        });
+        const rangeInput = document.querySelector('input.real-range');
+        if (rangeInput) {
+          rangeInput.value = '45000';
+          rangeInput.dispatchEvent(new Event('input'));
+        }
+        if (currentPage === 'explorar-cursos.html') {
+          setGastronomiaFilter(false);
+        }
+      });
+    });
+  }
 
   const priceSlider = document.querySelector('input.real-range[data-node-id="32:5627"]');
   const priceLabelP = document.querySelector('[data-node-id="32:5625"] p');
@@ -506,6 +512,10 @@ document.addEventListener('DOMContentLoaded', () => {
   ].join(', ');
 
   document.querySelectorAll(pillGroupSelector).forEach((pillGroup) => {
+    const groupNodeId = pillGroup.getAttribute('data-node-id') || '';
+    if (window.CapacitadosFiltersActive && (groupNodeId === '32:6295' || groupNodeId === '32:7106' || groupNodeId === '32:7125')) {
+      return;
+    }
     const isQuickSearch = (pillGroup.getAttribute('data-name') || '') === 'Quick Search Chips';
     const isWhiteDefault = pillGroup.getAttribute('data-node-id') === '32:7125';
     const isDfebe6Default = pillGroup.getAttribute('data-node-id') === '32:7106';
@@ -685,7 +695,7 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   });
 
-  if (currentPage === 'explorar-cursos.html' && window.location.search.includes('gastronomia')) {
+  if (!window.CapacitadosFiltersActive && currentPage === 'explorar-cursos.html' && window.location.search.includes('gastronomia')) {
     setGastronomiaFilter(true);
   }
 

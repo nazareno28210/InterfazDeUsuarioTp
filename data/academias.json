@@ -5,6 +5,8 @@
     "subtitulo": "FORMACIÓN TÉCNICA E INDUSTRIAL • PARQUE INDUSTRIAL RÍO GRANDE",
     "ubicacion": "Av. Islas Malvinas y Ruta Nac. 3, Parque Industrial, Río Grande",
     "ciudad": "Río Grande",
+    "sedes": ["Río Grande"],
+    "rubros": ["Industria & Manufactura", "Tecnología & Robótica"],
     "icono": "assets/4a6d900b-0063-4ae8-b444-b7bbf869f685.svg",
     "badges": [
       { "texto": "Verificado Oficial", "tipo": "verde", "icono": "assets/953e08d7-8936-43e9-b2c1-3f5e4e487875.svg" },
@@ -30,6 +32,8 @@
     "subtitulo": "CAPACITACIÓN PÚBLICA Y COMUNITARIA • MUNICIPIO RGR",
     "ubicacion": "Espacio Tecnológico (Pellegrini 520) y Centros (Chacra II, Margen Sur)",
     "ciudad": "Río Grande",
+    "sedes": ["Río Grande", "100% Online Fueguino"],
+    "rubros": ["Oficios & Electricidad", "Gastronomía Austral", "Tecnología & Robótica", "Negocios & Emprendimientos"],
     "icono": "assets/990afd87-83d3-4497-ad07-ac257000e5c4.svg",
     "badges": [
       { "texto": "Certificación Municipal", "tipo": "verde", "icono": "assets/953e08d7-8936-43e9-b2c1-3f5e4e487875.svg" },
@@ -55,6 +59,8 @@
     "subtitulo": "EDUCACIÓN TECNOLÓGICA GLOBAL & INNOVACIÓN",
     "ubicacion": "Río Grande (En articulación con Espacio Tecnológico y Fundación Mirgor)",
     "ciudad": "Río Grande",
+    "sedes": ["Río Grande", "100% Online Fueguino"],
+    "rubros": ["Tecnología & Robótica", "Industria & Manufactura"],
     "icono": "assets/c2fbe650-9315-4d9a-868d-934b306cd494.svg",
     "badges": [
       { "texto": "Certificación Samsung", "tipo": "verde", "icono": "assets/953e08d7-8936-43e9-b2c1-3f5e4e487875.svg" },
@@ -80,6 +86,8 @@
     "subtitulo": "EXTENSIÓN UNIVERSITARIA & POSGRADOS / FORMACIÓN CONTINUA",
     "ubicacion": "Calle Islas Malvinas 1650, Río Grande",
     "ciudad": "Río Grande",
+    "sedes": ["Río Grande", "Ushuaia", "100% Online Fueguino"],
+    "rubros": ["Industria & Manufactura", "Tecnología & Robótica", "Oficios & Electricidad"],
     "icono": "assets/4177a94d-f3b5-4ea2-9f30-407eca00367c.svg",
     "badges": [
       { "texto": "Aval Académico Universitario", "tipo": "verde", "icono": "assets/953e08d7-8936-43e9-b2c1-3f5e4e487875.svg" },
@@ -105,6 +113,8 @@
     "subtitulo": "CIENCIAS EMPRESARIALES & NEGOCIOS REGIONALES",
     "ubicacion": "Río Grande (Calle Thorne) y Extensión Académica Ushuaia",
     "ciudad": "Ushuaia",
+    "sedes": ["Río Grande", "Ushuaia", "100% Online Fueguino"],
+    "rubros": ["Negocios & Emprendimientos"],
     "icono": "assets/ac9ff71d-0349-41fb-83f8-17ab1ad030e0.svg",
     "badges": [
       { "texto": "Institución Universitaria", "tipo": "verde", "icono": "assets/953e08d7-8936-43e9-b2c1-3f5e4e487875.svg" },
@@ -129,6 +139,8 @@
     "subtitulo": "FORMACIÓN CULINARIA PROFESIONAL FUEGUINA",
     "ubicacion": "Calle Monseñor Fagnano 800, Río Grande Centro",
     "ciudad": "Río Grande",
+    "sedes": ["Río Grande", "Tolhuin"],
+    "rubros": ["Gastronomía Austral"],
     "icono": "assets/4002fd7b-28c6-4a24-85e8-726fdb3b5ffa.svg",
     "badges": [
       { "texto": "Cocina Industrial Propia", "tipo": "verde", "icono": "assets/953e08d7-8936-43e9-b2c1-3f5e4e487875.svg" },

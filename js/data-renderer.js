@@ -342,6 +342,14 @@
   function renderAcademiasGrid(academias, container) {
     if (!container) return;
     container.style.gridTemplateRows = 'auto';
+    if (!academias.length) {
+      container.innerHTML = `
+        <div class="bg-white rounded-[28px] p-[36px] text-center shadow-[0px_2px_8px_0px_rgba(23,59,50,0.05)] w-full" style="grid-column: 1 / -1;">
+          <p class="text-[#00251d] font-bold text-[20px] mb-[8px]">No encontramos academias con esos filtros</p>
+          <p class="text-[#414845] text-[14px]">Probá limpiando el buscador o seleccionando otra ubicación o rubro.</p>
+        </div>`;
+      return;
+    }
     container.innerHTML = academias.map((a, i) => buildAcademiaCardHTML(a, i)).join('');
   }
 
