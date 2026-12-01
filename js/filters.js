@@ -428,13 +428,25 @@
     const academiaUrl = params.get('academia') || '';
     const queryUrl = params.get('q') || '';
 
-    if (filtroUrl.includes('gastronom')) {
-      state.pillRubro = 'Gastronomía Argentina';
-      state.rubros.add('Gastronomía Argentina');
-      const cb = document.querySelector('input.real-checkbox[data-node-id="32:6452"]');
-      if (cb) {
-        cb.checked = true;
-        cb.closest('label')?.classList.add('filter-label-active');
+    const urlRubroMap = [
+      { keys: ['gastronom'], rubro: 'Gastronomía Argentina', cbId: '32:6452' },
+      { keys: ['industria', 'manufactura'], rubro: 'Industria & Manufactura', cbId: '32:6444' },
+      { keys: ['tecnolog', 'robotica', 'datos'], rubro: 'Tecnología & Robótica', cbId: '32:6448' },
+      { keys: ['oficio', 'electricidad', 'construccion'], rubro: 'Oficios & Electricidad', cbId: '32:6456' },
+      { keys: ['negocio', 'emprendim', 'pyme'], rubro: 'Negocios & Emprendimientos', cbId: '32:6460' },
+      { keys: ['diseno', 'artes', 'multimedia'], rubro: 'Diseño, Medios & Turismo', cbId: '32:6464' }
+    ];
+
+    if (filtroUrl) {
+      const matched = urlRubroMap.find((m) => m.keys.some((k) => filtroUrl.includes(k)));
+      if (matched) {
+        state.pillRubro = matched.rubro;
+        state.rubros.add(matched.rubro);
+        const cb = document.querySelector(`input.real-checkbox[data-node-id="${matched.cbId}"]`);
+        if (cb) {
+          cb.checked = true;
+          cb.closest('label')?.classList.add('filter-label-active');
+        }
       }
     }
     if (academiaUrl) state.academiaParam = academiaUrl;
@@ -606,14 +618,374 @@
     applyAcademiasFilters();
   }
 
+  // ========================================================================
+  // 3. INICIO (index.html) — Buscador, Categorías Ocultables y Explorador Real
+  // ========================================================================
+  function inferCursoNivel(curso) {
+    const t = normalizeText(`${curso.titulo} ${curso.descripcion}`);
+    if (t.includes('plc') || t.includes('inteligencia artificial') || t.includes('full stack') || t.includes('cocteleria')) {
+      return 'avanzado';
+    }
+    if (t.includes('introduccion') || t.includes('iniciacion') || t.includes('taller de panificacion') || t.includes('manipulacion')) {
+      return 'inicial';
+    }
+    return 'intermedio';
+  }
+
+  function inferCursoDuracionBucket(curso) {
+    const d = normalizeText(curso.duracion || '');
+    if (d.includes('jornada') || d.includes('12 horas') || d.includes('1 sem') || d.includes('2 sem')) return '1-2sem';
+    if (d.includes('3 sem') || d.includes('4 sem') || d.includes('3 sab')) return '3-4sem';
+    return '1-3meses';
+  }
+
+  function mapHomeCategoryToRubro(val) {
+    const n = normalizeText(val);
+    if (!n || n.includes('todas')) return 'todos';
+    if (n.includes('industria')) return 'Industria & Manufactura';
+    if (n.includes('tecnolog') || n.includes('robot')) return 'Tecnología & Robótica';
+    if (n.includes('oficio') || n.includes('electric')) return 'Oficios & Electricidad';
+    if (n.includes('gastronom')) return 'Gastronomía Argentina';
+    if (n.includes('negocio') || n.includes('pyme')) return 'Negocios & Emprendimientos';
+    if (n.includes('diseno') || n.includes('artes')) return 'Diseño, Medios & Turismo';
+    return 'todos';
+  }
+
+  function initHomePage(allCursos) {
+    const homeGrid = document.querySelector('[data-node-id="32:5636"]');
+    const explorerSection = document.querySelector('[data-node-id="32:5540"]');
+    const mainLayout = document.querySelector('[data-node-id="32:5557"]');
+    if (mainLayout) mainLayout.style.gridTemplateRows = 'auto';
+
+    // 3a. Categorías Destacadas: Enlaces consistentes a explorar-cursos.html?filtro=... + Botón Ocultar/Mostrar
+    const catSection = document.querySelector('[data-node-id="32:5451"]');
+    const catHeader = document.querySelector('[data-node-id="32:5453"]');
+    const catGrid = document.querySelector('[data-node-id="32:5461"]');
+
+    if (catGrid) {
+      const cardSlugRules = [
+        { match: 'industria', slug: 'industria', rubro: 'Industria & Manufactura' },
+        { match: 'tecnolog', slug: 'tecnologia', rubro: 'Tecnología & Robótica' },
+        { match: 'oficio', slug: 'oficios', rubro: 'Oficios & Electricidad' },
+        { match: 'gastronom', slug: 'gastronomia', rubro: 'Gastronomía Argentina' },
+        { match: 'negocio', slug: 'negocios', rubro: 'Negocios & Emprendimientos' },
+        { match: 'diseno', slug: 'diseno', rubro: 'Diseño, Medios & Turismo' }
+      ];
+
+      Array.from(catGrid.children).forEach((card) => {
+        const txt = normalizeText(cleanText(card));
+        const rule = cardSlugRules.find((r) => txt.includes(r.match));
+        const href = rule ? `pages/explorar-cursos.html?filtro=${rule.slug}` : 'pages/explorar-cursos.html';
+        card.setAttribute('data-wired', 'true');
+        card.setAttribute('data-interactive', 'true');
+        card.style.cursor = 'pointer';
+        card.addEventListener('click', (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          window.location.href = href;
+        });
+      });
+    }
+
+    if (catHeader && catGrid && !document.getElementById('toggle-featured-categories')) {
+      const actionsWrap = document.createElement('div');
+      actionsWrap.style.cssText = 'display:flex;align-items:center;gap:14px;flex-wrap:wrap;';
+
+      const existingLink = catHeader.querySelector('[data-node-id="32:5457"]');
+      const toggleBtn = document.createElement('button');
+      toggleBtn.type = 'button';
+      toggleBtn.id = 'toggle-featured-categories';
+      toggleBtn.setAttribute('aria-expanded', 'true');
+      toggleBtn.style.cssText = [
+        'display:inline-flex',
+        'align-items:center',
+        'gap:6px',
+        'padding:8px 16px',
+        'border-radius:9999px',
+        'border:1px solid rgba(23,59,50,0.2)',
+        'background:#ffffff',
+        'color:#173b32',
+        "font-family:'Plus Jakarta Sans',sans-serif",
+        'font-size:13px',
+        'font-weight:700',
+        'cursor:pointer',
+        'transition:all 0.2s ease'
+      ].join(';');
+      toggleBtn.innerHTML = '<span>Ocultar categorías</span><span aria-hidden="true">▲</span>';
+
+      let isCollapsed = false;
+      toggleBtn.addEventListener('click', () => {
+        isCollapsed = !isCollapsed;
+        catGrid.style.display = isCollapsed ? 'none' : '';
+        toggleBtn.setAttribute('aria-expanded', isCollapsed ? 'false' : 'true');
+        toggleBtn.innerHTML = isCollapsed
+          ? '<span>Mostrar categorías</span><span aria-hidden="true">▼</span>'
+          : '<span>Ocultar categorías</span><span aria-hidden="true">▲</span>';
+        if (catSection) {
+          catSection.style.paddingTop = isCollapsed ? '24px' : '';
+          catSection.style.paddingBottom = isCollapsed ? '24px' : '';
+        }
+      });
+
+      if (existingLink) {
+        catHeader.insertBefore(actionsWrap, existingLink);
+        actionsWrap.appendChild(toggleBtn);
+        actionsWrap.appendChild(existingLink);
+      } else {
+        actionsWrap.appendChild(toggleBtn);
+        catHeader.appendChild(actionsWrap);
+      }
+    }
+
+    if (!homeGrid || !window.CapacitadosData) return;
+
+    const state = {
+      query: '',
+      rubro: 'todos',
+      modalidades: new Set(),
+      duraciones: new Set(),
+      niveles: new Set(),
+      maxPrecio: 45000,
+      sort: 'Más populares'
+    };
+
+    // 3b. Omnisearch Bar real en Inicio
+    const searchSlot = document.querySelector('[data-node-id="32:5378"]');
+    const shadowOverlay = document.querySelector('[data-node-id="32:5374"]');
+    if (shadowOverlay) shadowOverlay.style.pointerEvents = 'none';
+
+    let homeSearchInput = null;
+    if (searchSlot) {
+      searchSlot.innerHTML = `
+        <input
+          type="search"
+          id="home-search-input"
+          autocomplete="off"
+          placeholder="¿Qué te gustaría aprender? (Procesos industriales, Python, gastronomía, oficios...)"
+          aria-label="Buscar cursos en Tierra del Fuego"
+          style="width:100%;border:none;outline:none;background:transparent;font-family:'Plus Jakarta Sans',sans-serif;font-size:15px;color:#141e1b;padding:2px 0;"
+        />`;
+      homeSearchInput = document.getElementById('home-search-input');
+      homeSearchInput.addEventListener('input', () => {
+        state.query = homeSearchInput.value;
+        applyHomeFilters();
+      });
+      homeSearchInput.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          applyHomeFilters();
+          explorerSection?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+      });
+    }
+
+    const homeCatSelect = document.querySelector('select[data-node-id="32:5385"]');
+    if (homeCatSelect) {
+      homeCatSelect.addEventListener('change', () => {
+        state.rubro = mapHomeCategoryToRubro(homeCatSelect.value);
+        applyHomeFilters();
+      });
+    }
+
+    const searchBtn = document.querySelector('[data-node-id="32:5388"]');
+    if (searchBtn) {
+      searchBtn.setAttribute('data-wired', 'true');
+      searchBtn.setAttribute('data-interactive', 'true');
+      searchBtn.style.cursor = 'pointer';
+      searchBtn.addEventListener('click', (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        if (homeSearchInput) state.query = homeSearchInput.value;
+        if (homeCatSelect) state.rubro = mapHomeCategoryToRubro(homeCatSelect.value);
+        applyHomeFilters();
+        explorerSection?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      });
+    }
+
+    // Quick Search Chips (Tendencias)
+    const quickChips = document.querySelector('[data-node-id="32:5394"]');
+    if (quickChips) {
+      quickChips.querySelectorAll('a, [data-name="Button"]').forEach((chip) => {
+        chip.setAttribute('data-wired', 'true');
+        chip.setAttribute('data-interactive', 'true');
+        chip.addEventListener('click', (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          const txt = cleanText(chip);
+          if (homeSearchInput) {
+            homeSearchInput.value = txt;
+            state.query = txt;
+          }
+          applyHomeFilters();
+          explorerSection?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        });
+      });
+    }
+
+    // 3c. Checkboxes del Explorador de Inicio
+    const homeCheckboxMap = {
+      '32:5572': { group: 'modalidadTodos' },
+      '32:5576': { group: 'modalidades', value: 'online' },
+      '32:5581': { group: 'modalidades', value: 'presencial' },
+      '32:5585': { group: 'modalidades', value: 'hibrido' },
+      '32:5593': { group: 'duraciones', value: '1-2sem' },
+      '32:5597': { group: 'duraciones', value: '3-4sem' },
+      '32:5601': { group: 'duraciones', value: '1-3meses' },
+      '32:5609': { group: 'niveles', value: 'inicial' },
+      '32:5614': { group: 'niveles', value: 'intermedio' },
+      '32:5618': { group: 'niveles', value: 'avanzado' }
+    };
+
+    const todosModalidadCb = document.querySelector('input.real-checkbox[data-node-id="32:5572"]');
+
+    document.querySelectorAll('[data-node-id="32:5558"] input.real-checkbox').forEach((cb) => {
+      const nid = cb.getAttribute('data-node-id');
+      const map = homeCheckboxMap[nid];
+      if (!map) return;
+
+      cb.addEventListener('change', () => {
+        const lbl = cb.closest('label');
+        if (lbl) lbl.classList.toggle('filter-label-active', cb.checked);
+
+        if (map.group === 'modalidadTodos') {
+          if (cb.checked) {
+            state.modalidades.clear();
+            ['32:5576', '32:5581', '32:5585'].forEach((id) => {
+              const other = document.querySelector(`input.real-checkbox[data-node-id="${id}"]`);
+              if (other) {
+                other.checked = false;
+                other.closest('label')?.classList.remove('filter-label-active');
+              }
+            });
+          }
+        } else {
+          if (map.group === 'modalidades' && cb.checked && todosModalidadCb) {
+            todosModalidadCb.checked = false;
+            todosModalidadCb.closest('label')?.classList.remove('filter-label-active');
+          }
+          if (cb.checked) state[map.group].add(map.value);
+          else state[map.group].delete(map.value);
+        }
+        applyHomeFilters();
+      });
+    });
+
+    // Slider de presupuesto
+    const priceSlider = document.querySelector('input.real-range[data-node-id="32:5627"]');
+    const priceLabel = document.querySelector('[data-node-id="32:5625"] p');
+    if (priceSlider) {
+      state.maxPrecio = Number(priceSlider.value || 45000);
+      priceSlider.addEventListener('input', () => {
+        state.maxPrecio = Number(priceSlider.value || 0);
+        if (priceLabel) {
+          priceLabel.textContent = state.maxPrecio === 0 ? 'Gratuito' : `Hasta $${state.maxPrecio.toLocaleString('es-AR')} ARS`;
+        }
+        applyHomeFilters();
+      });
+    }
+
+    // Ordenamiento
+    const sortSelect = document.querySelector('select[data-node-id="32:5554"]');
+    if (sortSelect) {
+      sortSelect.addEventListener('change', () => {
+        state.sort = sortSelect.value;
+        applyHomeFilters();
+      });
+    }
+
+    // Botón Limpiar filtros del sidebar de inicio
+    const resetBtn = document.querySelector('[data-node-id="32:5565"]');
+    if (resetBtn) {
+      resetBtn.setAttribute('data-wired', 'true');
+      resetBtn.setAttribute('data-interactive', 'true');
+      resetBtn.addEventListener('click', (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        state.query = '';
+        state.rubro = 'todos';
+        state.modalidades.clear();
+        state.duraciones.clear();
+        state.niveles.clear();
+        state.maxPrecio = 80000;
+        state.sort = 'Más populares';
+
+        if (homeSearchInput) homeSearchInput.value = '';
+        if (homeCatSelect) homeCatSelect.selectedIndex = 0;
+        if (priceSlider) priceSlider.value = '80000';
+        if (priceLabel) priceLabel.textContent = '$0 - $80.000+';
+        if (sortSelect) {
+          sortSelect.selectedIndex = 0;
+          const trig = sortSelect.parentElement?.querySelector('.custom-select-trigger span');
+          if (trig) trig.textContent = sortSelect.options[0].textContent;
+        }
+        document.querySelectorAll('[data-node-id="32:5558"] input.real-checkbox').forEach((cb) => {
+          cb.checked = false;
+          cb.closest('label')?.classList.remove('filter-label-active');
+        });
+        applyHomeFilters();
+      });
+    }
+
+    function applyHomeFilters() {
+      const q = normalizeText(state.query);
+      let result = allCursos.filter((c) => {
+        if (q) {
+          const hay = normalizeText(`${c.titulo} ${c.institucion} ${c.docente} ${c.rubro} ${c.ciudad} ${c.sede} ${c.modalidad} ${c.descripcion}`);
+          if (!hay.includes(q)) return false;
+        }
+        if (state.rubro !== 'todos' && c.rubro !== state.rubro) return false;
+        if (state.modalidades.size > 0) {
+          const m = normalizeText(c.modalidad);
+          const ok = Array.from(state.modalidades).some((sel) => {
+            if (sel === 'online') return m.includes('online');
+            if (sel === 'presencial') return m === 'presencial' || m === 'workshop';
+            if (sel === 'hibrido') return m.includes('hibrid') || m.includes('semipresencial');
+            return false;
+          });
+          if (!ok) return false;
+        }
+        if (state.duraciones.size > 0 && !state.duraciones.has(inferCursoDuracionBucket(c))) return false;
+        if (state.niveles.size > 0 && !state.niveles.has(inferCursoNivel(c))) return false;
+        if (c.precio > state.maxPrecio) return false;
+        return true;
+      });
+
+      result = [...result];
+      if (state.sort === 'Menor arancel') result.sort((a, b) => a.precio - b.precio);
+      else if (state.sort === 'Mayor valoración (4.8+)') result.sort((a, b) => b.rating - a.rating || b.resenas - a.resenas);
+      else if (state.sort === 'Próximos a iniciar') result.sort((a, b) => (b.cuposUrgente ? 1 : 0) - (a.cuposUrgente ? 1 : 0));
+      else if (state.sort === 'Gratuitos / Becados') result.sort((a, b) => (a.precio === 0 ? 0 : 1) - (b.precio === 0 ? 0 : 1));
+      else result.sort((a, b) => b.resenas - a.resenas);
+
+      // Mostrar hasta 9 cursos en inicio (o todos si filtró)
+      const hasActiveFilter = q || state.rubro !== 'todos' || state.modalidades.size > 0 || state.duraciones.size > 0 || state.niveles.size > 0 || state.maxPrecio < 45000;
+      const toRender = hasActiveFilter ? result : result.slice(0, 6);
+      window.CapacitadosData.renderCursosGrid(toRender, homeGrid);
+
+      const subtitleP = document.querySelector('[data-node-id="32:5550"] p');
+      if (subtitleP) {
+        subtitleP.textContent = hasActiveFilter
+          ? `Mostrando ${result.length} ${result.length === 1 ? 'capacitación encontrada' : 'capacitaciones encontradas'} según tus filtros.`
+          : `Mostrando ${toRender.length} de ${allCursos.length} capacitaciones activas. Filtrá por modalidad, carga horaria o presupuesto.`;
+      }
+    }
+
+    applyHomeFilters();
+  }
+
   let cursosInitialized = false;
   let academiasInitialized = false;
+  let homeInitialized = false;
 
   async function bootFilters() {
     const page = document.body.getAttribute('data-page') || '';
     if (!window.CapacitadosData) return;
     try {
-      if (page === 'explorar-cursos.html' && !cursosInitialized) {
+      if (page === 'index.html' && !homeInitialized) {
+        homeInitialized = true;
+        const cursos = await window.CapacitadosData.loadCursos();
+        initHomePage(cursos);
+      } else if (page === 'explorar-cursos.html' && !cursosInitialized) {
         cursosInitialized = true;
         const cursos = await window.CapacitadosData.loadCursos();
         initCursosFilters(cursos);

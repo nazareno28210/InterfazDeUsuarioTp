@@ -137,7 +137,8 @@ document.addEventListener('DOMContentLoaded', () => {
     if (el.closest('.proto-dock')) return;
     if (el.hasAttribute('data-wired')) return;
     const elNodeId = el.getAttribute('data-node-id') || '';
-    if (window.CapacitadosFiltersActive && (elNodeId === '32:6290' || elNodeId === '32:7095')) return;
+    if (window.CapacitadosFiltersActive && (elNodeId === '32:6290' || elNodeId === '32:7095' || elNodeId === '32:5388' || elNodeId === '32:5565')) return;
+    if (window.CapacitadosFiltersActive && el.closest('[data-node-id="32:5461"], [data-node-id="32:5394"]')) return;
 
     const txt = cleanText(el);
     const dname = el.getAttribute('data-name') || '';
@@ -246,7 +247,7 @@ document.addEventListener('DOMContentLoaded', () => {
   if (!window.CapacitadosCheckoutActive) {
     document.querySelectorAll('[data-name="Input"], [data-name*="Input"]').forEach((inputBox) => {
       const nid = inputBox.getAttribute('data-node-id') || '';
-      if (window.CapacitadosFiltersActive && (nid === '32:6287' || nid === '32:7092')) return;
+      if (window.CapacitadosFiltersActive && (nid === '32:6287' || nid === '32:7092' || nid === '32:5378')) return;
       if (inputBox.tagName === 'INPUT' || inputBox.querySelector('input')) return;
       const textLeaf =
         inputBox.querySelector('p') ||
@@ -470,7 +471,7 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
 
-  if (!(window.CapacitadosFiltersActive && currentPage === 'explorar-cursos.html')) {
+  if (!(window.CapacitadosFiltersActive && (currentPage === 'explorar-cursos.html' || currentPage === 'index.html'))) {
     document.querySelectorAll('[data-node-id="32:6335"], [data-node-id="32:6356"], [data-node-id="32:5565"], [data-node-id="32:5567"]').forEach((resetBtn) => {
       resetBtn.setAttribute('data-interactive', 'true');
       resetBtn.addEventListener('click', (e) => {
@@ -517,7 +518,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
   document.querySelectorAll(pillGroupSelector).forEach((pillGroup) => {
     const groupNodeId = pillGroup.getAttribute('data-node-id') || '';
-    if (window.CapacitadosFiltersActive && (groupNodeId === '32:6295' || groupNodeId === '32:7106' || groupNodeId === '32:7125')) {
+    if (window.CapacitadosFiltersActive && (groupNodeId === '32:6295' || groupNodeId === '32:7106' || groupNodeId === '32:7125' || groupNodeId === '32:5394')) {
       return;
     }
     const isQuickSearch = (pillGroup.getAttribute('data-name') || '') === 'Quick Search Chips';
