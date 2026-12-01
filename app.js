@@ -396,10 +396,31 @@ document.addEventListener('DOMContentLoaded', () => {
       }
     }
 
-    // Swap Course Grid (3x3) between 9 General Catalog courses and 9 Gastronomía Argentina courses
-    explorarCourseGrid.innerHTML = isGastronomiaActive ? gastronomiaCatalogHTML : generalCatalogHTML;
-    reflowGridCards(explorarCourseGrid, 3);
-    wireCourseGridButtons(explorarCourseGrid);
+    // Render dynamically from JSON if CapacitadosData is available
+    const innerGrid = explorarCourseGrid.querySelector('[data-node-id="32:6523"]');
+    if (window.CapacitadosData && innerGrid) {
+      window.CapacitadosData.loadCursos()
+        .then((cursos) => {
+          const filtered = isGastronomiaActive
+            ? cursos.filter((c) => c.rubro.toLowerCase().includes('gastronom'))
+            : cursos;
+          window.CapacitadosData.renderCursosGrid(filtered, innerGrid);
+          if (resultsCounterP) {
+            resultsCounterP.textContent = isGastronomiaActive
+              ? `${filtered.length} capacitaciones activas en Gastronomía Argentina`
+              : `${filtered.length} capacitaciones activas en Tierra del Fuego`;
+          }
+        })
+        .catch(() => {
+          explorarCourseGrid.innerHTML = isGastronomiaActive ? gastronomiaCatalogHTML : generalCatalogHTML;
+          reflowGridCards(explorarCourseGrid, 3);
+          wireCourseGridButtons(explorarCourseGrid);
+        });
+    } else {
+      explorarCourseGrid.innerHTML = isGastronomiaActive ? gastronomiaCatalogHTML : generalCatalogHTML;
+      reflowGridCards(explorarCourseGrid, 3);
+      wireCourseGridButtons(explorarCourseGrid);
+    }
   }
 
   // Wire removable "Gastronomía Argentina ×" chip and breadcrumb "Explorar Cursos" on explorar-cursos.html

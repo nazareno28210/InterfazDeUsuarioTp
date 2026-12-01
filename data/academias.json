@@ -1,0 +1,150 @@
+[
+  {
+    "id": "fundacion-mirgor",
+    "nombre": "Fundación Mirgor",
+    "subtitulo": "FORMACIÓN TÉCNICA E INDUSTRIAL • PARQUE INDUSTRIAL RÍO GRANDE",
+    "ubicacion": "Av. Islas Malvinas y Ruta Nac. 3, Parque Industrial, Río Grande",
+    "ciudad": "Río Grande",
+    "icono": "assets/4a6d900b-0063-4ae8-b444-b7bbf869f685.svg",
+    "badges": [
+      { "texto": "Verificado Oficial", "tipo": "verde", "icono": "assets/953e08d7-8936-43e9-b2c1-3f5e4e487875.svg" },
+      { "texto": "Inserción Laboral", "tipo": "naranja", "icono": "assets/33830d9e-32dd-4bb7-8fc3-6cdedd0fd954.svg" },
+      { "texto": "Becas Corporativas", "tipo": "gris" }
+    ],
+    "descripcion": "Centro de capacitación técnica y desarrollo industrial impulsado por Grupo Mirgor. Especializado en líneas de manufactura electrónica, automatización, seguridad e higiene y estándares de calidad internacional IPC.",
+    "especialidades": [
+      "Procesos Industriales",
+      "Ensamble Electrónico",
+      "Robótica Básica",
+      "Normas IPC-A-610"
+    ],
+    "rating": 4.9,
+    "egresados": "1.240 egresados",
+    "capacitacionesActivas": "6 capacitaciones con cupos",
+    "ctaTexto": "Ver Cursos de la Fundación",
+    "ctaHref": "academia-mirgor.html"
+  },
+  {
+    "id": "municipio-rio-grande",
+    "nombre": "Municipio de Río Grande — Centros Laborales & Espacio Tecnológico",
+    "subtitulo": "CAPACITACIÓN PÚBLICA Y COMUNITARIA • MUNICIPIO RGR",
+    "ubicacion": "Espacio Tecnológico (Pellegrini 520) y Centros (Chacra II, Margen Sur)",
+    "ciudad": "Río Grande",
+    "icono": "assets/990afd87-83d3-4497-ad07-ac257000e5c4.svg",
+    "badges": [
+      { "texto": "Certificación Municipal", "tipo": "verde", "icono": "assets/953e08d7-8936-43e9-b2c1-3f5e4e487875.svg" },
+      { "texto": "Arancel Cero / Subvencionado", "tipo": "naranja", "icono": "assets/33830d9e-32dd-4bb7-8fc3-6cdedd0fd954.svg" },
+      { "texto": "Chacra II & Margen Sur", "tipo": "gris" }
+    ],
+    "descripcion": "Red de formación profesional y oficios de la Secretaría de Desarrollo Económico y Ambiente. Oferta pública pensada para la rápida salida laboral, emprendimientos familiares y desarrollo de competencias digitales en jóvenes y adultos.",
+    "especialidades": [
+      "Electricidad Domiciliaria",
+      "Reparación de PC & Consolas",
+      "Panadería Artesanal",
+      "Costura Industrial"
+    ],
+    "rating": 4.8,
+    "egresados": "3.100 alumnos",
+    "capacitacionesActivas": "14 talleres vigentes (Gratuitos)",
+    "ctaTexto": "Ver Talleres Municipales",
+    "ctaHref": "explorar-cursos.html?academia=municipio-rio-grande"
+  },
+  {
+    "id": "samsung-innovation-campus",
+    "nombre": "Samsung Innovation Campus (Sede Tierra del Fuego)",
+    "subtitulo": "EDUCACIÓN TECNOLÓGICA GLOBAL & INNOVACIÓN",
+    "ubicacion": "Río Grande (En articulación con Espacio Tecnológico y Fundación Mirgor)",
+    "ciudad": "Río Grande",
+    "icono": "assets/c2fbe650-9315-4d9a-868d-934b306cd494.svg",
+    "badges": [
+      { "texto": "Certificación Samsung", "tipo": "verde", "icono": "assets/953e08d7-8936-43e9-b2c1-3f5e4e487875.svg" },
+      { "texto": "Becas al 100%", "tipo": "naranja", "icono": "assets/33830d9e-32dd-4bb7-8fc3-6cdedd0fd954.svg" },
+      { "texto": "Jóvenes 18 a 29 Años", "tipo": "gris" }
+    ],
+    "descripcion": "Programa global de formación tecnológica para jóvenes fueguinos de entre 18 y 29 años. Enfoque riguroso en Inteligencia Artificial, Internet de las Cosas (IoT) y fundamentos de programación orientados a la industria tecnológica 4.0.",
+    "especialidades": [
+      "Inteligencia Artificial Aplicada",
+      "Python para IoT",
+      "Lógica Algorítmica",
+      "Proyecto Industrial"
+    ],
+    "rating": 4.95,
+    "egresados": "420 egresados fueguinos",
+    "capacitacionesActivas": "3 convocatorias anuales",
+    "ctaTexto": "Ver Convocatorias Samsung",
+    "ctaHref": "explorar-cursos.html?academia=samsung-innovation-campus"
+  },
+  {
+    "id": "utn-frrg",
+    "nombre": "UTN — Facultad Regional Río Grande (FRRG)",
+    "subtitulo": "EXTENSIÓN UNIVERSITARIA & POSGRADOS / FORMACIÓN CONTINUA",
+    "ubicacion": "Calle Islas Malvinas 1650, Río Grande",
+    "ciudad": "Río Grande",
+    "icono": "assets/4177a94d-f3b5-4ea2-9f30-407eca00367c.svg",
+    "badges": [
+      { "texto": "Aval Académico Universitario", "tipo": "verde", "icono": "assets/953e08d7-8936-43e9-b2c1-3f5e4e487875.svg" },
+      { "texto": "Validez Nacional", "tipo": "naranja", "icono": "assets/33830d9e-32dd-4bb7-8fc3-6cdedd0fd954.svg" },
+      { "texto": "Modalidad Híbrida", "tipo": "gris" }
+    ],
+    "descripcion": "La universidad técnica por excelencia de la provincia austral. A través de su Secretaría de Extensión Universitaria ofrece diplomaturas cortas, cursos de programación, redes y mantenimiento industrial para operarios y técnicos en actividad.",
+    "especialidades": [
+      "Desarrollo Web Full Stack",
+      "Mantenimiento Electromecánico",
+      "Redes & Fibra Óptica",
+      "Gestión de Proyectos"
+    ],
+    "rating": 4.9,
+    "egresados": "2.450 graduados",
+    "capacitacionesActivas": "8 diplomaturas activas",
+    "ctaTexto": "Ver Oferta UTN FRRG",
+    "ctaHref": "explorar-cursos.html?academia=utn-frrg"
+  },
+  {
+    "id": "uces-tdf",
+    "nombre": "UCES — Sede Tierra del Fuego (Río Grande y Ushuaia)",
+    "subtitulo": "CIENCIAS EMPRESARIALES & NEGOCIOS REGIONALES",
+    "ubicacion": "Río Grande (Calle Thorne) y Extensión Académica Ushuaia",
+    "ciudad": "Ushuaia",
+    "icono": "assets/ac9ff71d-0349-41fb-83f8-17ab1ad030e0.svg",
+    "badges": [
+      { "texto": "Institución Universitaria", "tipo": "verde", "icono": "assets/953e08d7-8936-43e9-b2c1-3f5e4e487875.svg" },
+      { "texto": "Zona Franca y Ley 19.640", "tipo": "gris" }
+    ],
+    "descripcion": "Programas ejecutivos, talleres prácticos y diplomaturas orientadas al desarrollo de negocios pymes, comercio en zona aduanera especial, gestión del talento humano y contabilidad impositiva fueguina.",
+    "especialidades": [
+      "Administración Pyme en TDF",
+      "Marketing Digital Austral",
+      "Gestión de RRHH",
+      "Liquidación de Sueldos TDF"
+    ],
+    "rating": 4.7,
+    "egresados": "890 profesionales",
+    "capacitacionesActivas": "5 workshops y diplomaturas",
+    "ctaTexto": "Ver Cursos UCES",
+    "ctaHref": "explorar-cursos.html?academia=uces-tdf"
+  },
+  {
+    "id": "escuela-gastronomia",
+    "nombre": "Escuela de Gastronomía y Barismo Austral",
+    "subtitulo": "FORMACIÓN CULINARIA PROFESIONAL FUEGUINA",
+    "ubicacion": "Calle Monseñor Fagnano 800, Río Grande Centro",
+    "ciudad": "Río Grande",
+    "icono": "assets/4002fd7b-28c6-4a24-85e8-726fdb3b5ffa.svg",
+    "badges": [
+      { "texto": "Cocina Industrial Propia", "tipo": "verde", "icono": "assets/953e08d7-8936-43e9-b2c1-3f5e4e487875.svg" },
+      { "texto": "Manipulación Oficial de Alimentos", "tipo": "naranja", "icono": "assets/33830d9e-32dd-4bb7-8fc3-6cdedd0fd954.svg" }
+    ],
+    "descripcion": "Instituto dedicado al perfeccionamiento gastronómico con materias primas locales. Formación en cocina de cordero fueguino, panadería tradicional con masa madre, servicio de salón y barismo de especialidad adaptado a los inviernos fueguinos.",
+    "especialidades": [
+      "Cocina de Cordero Fueguino",
+      "Panadería & Facturas",
+      "Barismo de Especialidad",
+      "Carnet Manipulador Oficial"
+    ],
+    "rating": 4.8,
+    "egresados": "640 egresados",
+    "capacitacionesActivas": "5 cursos activos con prácticas",
+    "ctaTexto": "Ver Cursos Gastronómicos",
+    "ctaHref": "explorar-cursos.html?filtro=gastronomia"
+  }
+]
