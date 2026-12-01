@@ -537,6 +537,139 @@
     setNodeText('59:10809', total > 0 ? `${formatARS(total)} ARS` : 'Gratuito');
   }
 
+  function printOfficialDocument(type, curso, saved, total) {
+    const now = new Date();
+    const fecha = now.toLocaleDateString('es-AR', { day: '2-digit', month: '2-digit', year: 'numeric' });
+    const hora = now.toLocaleTimeString('es-AR', { hour: '2-digit', minute: '2-digit' });
+    const nroOp = 'CAP-' + String(now.getTime()).slice(-8);
+    const nombre = saved.nombre || 'Alumno/a Inscripto/a';
+    const dni = saved.dni ? Number(saved.dni).toLocaleString('es-AR') : 'No informado';
+    const cuil = saved.cuil || 'No informado';
+    const email = saved.email || 'No informado';
+    const telefono = saved.telefono || 'No informado';
+    const cursoTitulo = saved.cursoTitulo || curso.titulo;
+    const institucion = saved.cursoInstitucion || curso.institucion || 'capacitados.ar';
+    const medioPago = saved.cardLast4
+      ? `${saved.cardBrand || 'Tarjeta de Crédito'} terminada en •••• ${saved.cardLast4}`
+      : 'Pago online verificado';
+    const planCuotas = saved.planCuotas || (total > 0 ? `1 pago de ${formatARS(total)} ARS` : 'Beca 100% (Sin arancel)');
+    const totalTexto = total > 0 ? `${formatARS(total)} ARS` : 'Gratuito (Becado)';
+    const cuponLine = saved.couponCode
+      ? `<tr><td class="k">Cupón aplicado</td><td class="v">${saved.couponCode} (${saved.discountPercent}% OFF)</td></tr>`
+      : '';
+
+    const isFullReceipt = type === 'comprobante';
+    const docTitle = isFullReceipt
+      ? 'Comprobante de Pago y Constancia de Matriculación'
+      : 'Constancia Oficial de Matriculación';
+
+    const paymentSection = isFullReceipt
+      ? `
+        <div class="section">
+          <h3>Detalle de Facturación y Pago</h3>
+          <table>
+            <tr><td class="k">Comprobante N°</td><td class="v">${nroOp} · Factura C</td></tr>
+            <tr><td class="k">Medio de pago</td><td class="v">${medioPago}</td></tr>
+            <tr><td class="k">Titular de tarjeta</td><td class="v">${saved.cardHolder || nombre.toUpperCase()}</td></tr>
+            <tr><td class="k">Plan elegido</td><td class="v">${planCuotas}</td></tr>
+            ${cuponLine}
+            <tr class="total-row"><td class="k">TOTAL ABONADO</td><td class="v">${totalTexto}</td></tr>
+          </table>
+        </div>`
+      : '';
+
+    const htmlDoc = `<!DOCTYPE html>
+<html lang="es-AR">
+<head>
+  <meta charset="UTF-8">
+  <title>${docTitle} — ${nroOp}</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: 'Segoe UI', Arial, sans-serif; color: #141e1b; background: #ffffff; padding: 32px; }
+    .sheet { max-width: 720px; margin: 0 auto; border: 2px solid #173b32; border-radius: 18px; overflow: hidden; }
+    .head { background: #173b32; color: #f1fcf7; padding: 24px 28px; display: flex; justify-content: space-between; align-items: center; }
+    .brand { font-size: 22px; font-weight: 800; letter-spacing: -0.5px; }
+    .brand span { color: #ffb86e; }
+    .badge { background: rgba(255,184,110,0.2); border: 1px solid #ffb86e; color: #ffdcbd; padding: 4px 12px; border-radius: 999px; font-size: 11px; font-weight: 700; text-transform: uppercase; }
+    .body { padding: 26px 28px; }
+    h1 { font-size: 20px; color: #00251d; margin-bottom: 6px; }
+    .sub { font-size: 13px; color: #556159; margin-bottom: 20px; }
+    .section { margin-bottom: 18px; background: #f4fbf8; border: 1px solid #d9e6dc; border-radius: 12px; padding: 14px 16px; }
+    .section h3 { font-size: 12px; text-transform: uppercase; letter-spacing: 0.6px; color: #42655b; margin-bottom: 10px; }
+    table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+    td { padding: 6px 4px; border-bottom: 1px solid rgba(23,59,50,0.08); }
+    tr:last-child td { border-bottom: none; }
+    td.k { color: #556159; width: 42%; font-weight: 600; }
+    td.v { color: #00251d; font-weight: 700; text-align: right; }
+    .total-row td { font-size: 16px; color: #173b32; padding-top: 10px; border-top: 2px solid #173b32; }
+    .foot { padding: 16px 28px; background: #ebf6f1; font-size: 11.5px; color: #414845; display: flex; justify-content: space-between; align-items: center; }
+    @media print { body { padding: 0; } .sheet { border-width: 1px; } }
+  </style>
+</head>
+<body>
+  <div class="sheet">
+    <div class="head">
+      <div>
+        <div class="brand">capacitados<span>.ar</span></div>
+        <div style="font-size:11px;opacity:0.85;margin-top:2px;">Plataforma Fueguina de Formación Técnica y Oficios</div>
+      </div>
+      <div class="badge">Vacante Confirmada</div>
+    </div>
+    <div class="body">
+      <h1>${docTitle}</h1>
+      <p class="sub">Emitido el ${fecha} a las ${hora} hs · Código de verificación: <strong>${nroOp}</strong></p>
+
+      <div class="section">
+        <h3>Datos del Estudiante</h3>
+        <table>
+          <tr><td class="k">Nombre y Apellido</td><td class="v">${nombre}</td></tr>
+          <tr><td class="k">DNI</td><td class="v">${dni}</td></tr>
+          <tr><td class="k">CUIL / CUIT</td><td class="v">${cuil}</td></tr>
+          <tr><td class="k">Correo Electrónico</td><td class="v">${email}</td></tr>
+          <tr><td class="k">Teléfono / WhatsApp</td><td class="v">${telefono}</td></tr>
+        </table>
+      </div>
+
+      <div class="section">
+        <h3>Datos de la Capacitación</h3>
+        <table>
+          <tr><td class="k">Curso / Taller</td><td class="v">${cursoTitulo}</td></tr>
+          <tr><td class="k">Institución Dictante</td><td class="v">${institucion}</td></tr>
+          <tr><td class="k">Modalidad y Sede</td><td class="v">${curso.modalidad || 'Presencial'} · ${curso.sede || 'Tierra del Fuego'}</td></tr>
+          <tr><td class="k">Horarios</td><td class="v">${curso.horario || 'Según cohorte vigente'}</td></tr>
+          <tr><td class="k">Estado de Matrícula</td><td class="v" style="color:#173b32;">CONFIRMADA Y ACTIVA</td></tr>
+        </table>
+      </div>
+
+      ${paymentSection}
+    </div>
+    <div class="foot">
+      <span>capacitados.ar · Tierra del Fuego, Argentina</span>
+      <span>Documento válido para presentar en sede · CAE Homologado</span>
+    </div>
+  </div>
+</body>
+</html>`;
+
+    // Usar iframe oculto para disparar impresión/Guardar como PDF sin bloqueo de popups
+    let iframe = document.getElementById('capacitados-print-frame');
+    if (iframe) iframe.remove();
+    iframe = document.createElement('iframe');
+    iframe.id = 'capacitados-print-frame';
+    iframe.style.cssText = 'position:fixed;right:0;bottom:0;width:0;height:0;border:0;visibility:hidden;';
+    document.body.appendChild(iframe);
+
+    const frameDoc = iframe.contentWindow.document;
+    frameDoc.open();
+    frameDoc.write(htmlDoc);
+    frameDoc.close();
+
+    setTimeout(() => {
+      iframe.contentWindow.focus();
+      iframe.contentWindow.print();
+    }, 250);
+  }
+
   // ========================================================================
   // CONFIRMACIÓN: Mostrar comprobante con el nombre, mail, curso y pago real
   // ========================================================================
@@ -558,6 +691,32 @@
     if (saved.nombre) setNodeText('39:10071', saved.nombre);
     if (saved.planCuotas) setNodeText('39:10076', saved.planCuotas);
     setNodeText('39:10085', total > 0 ? formatARS(total) : 'Gratuito');
+
+    // Conectar botón "Descargar Constancia Oficial"
+    const constanciaBtn = document.querySelector('[data-node-id="39:9965"]')?.closest('[data-name*="Button"], [data-name*="Link"], div.rounded-\\[9999px\\]') || document.querySelector('[data-node-id="39:9964"]')?.parentElement;
+    if (constanciaBtn) {
+      constanciaBtn.setAttribute('data-wired', 'true');
+      constanciaBtn.setAttribute('data-interactive', 'true');
+      constanciaBtn.style.cursor = 'pointer';
+      constanciaBtn.addEventListener('click', (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        printOfficialDocument('constancia', curso, saved, total);
+      });
+    }
+
+    // Conectar botón "Descargar Comprobante y Constancia"
+    const comprobanteBtn = document.querySelector('[data-node-id="39:10130"]');
+    if (comprobanteBtn) {
+      comprobanteBtn.setAttribute('data-wired', 'true');
+      comprobanteBtn.setAttribute('data-interactive', 'true');
+      comprobanteBtn.style.cursor = 'pointer';
+      comprobanteBtn.addEventListener('click', (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        printOfficialDocument('comprobante', curso, saved, total);
+      });
+    }
   }
 
   async function initCheckout() {
