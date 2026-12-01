@@ -749,10 +749,86 @@
       sort: 'Más populares'
     };
 
-    // 3b. Omnisearch Bar real en Inicio
+    // 3b. Omnisearch Bar real en Inicio + Subpantalla desplegable de resultados
     const searchSlot = document.querySelector('[data-node-id="32:5378"]');
     const shadowOverlay = document.querySelector('[data-node-id="32:5374"]');
+    const searchDropdown = document.getElementById('home-search-dropdown');
+    const omnisearchWrap = document.querySelector('[data-node-id="32:5372"]');
     if (shadowOverlay) shadowOverlay.style.pointerEvents = 'none';
+
+    function renderHomeSearchDropdown(matches, forceOpen) {
+      if (!searchDropdown) return;
+      const rawQuery = (state.query || '').trim();
+      const hasRubro = state.rubro !== 'todos';
+
+      if (!rawQuery && !forceOpen) {
+        searchDropdown.style.display = 'none';
+        return;
+      }
+
+      const labelContext = rawQuery
+        ? `Resultados para <strong>"${rawQuery.replace(/</g, '&lt;')}"</strong>${hasRubro ? ` en <strong>${state.rubro}</strong>` : ''}`
+        : `Cursos en <strong>${hasRubro ? state.rubro : 'Todas las Categorías'}</strong>`;
+
+      const itemsHtml = matches.length
+        ? matches
+            .slice(0, 8)
+            .map(
+              (c) => `
+                <a class="home-search-result-item" href="pages/detalle-curso.html?id=${encodeURIComponent(c.id)}" data-home-result-id="${c.id}">
+                  <img class="home-search-result-thumb" src="${c.imagen}" alt="${c.titulo.replace(/"/g, '&quot;')}">
+                  <div class="home-search-result-info">
+                    <div class="home-search-result-meta">${c.institucion} · ${c.badgeModalidad}</div>
+                    <div class="home-search-result-title">${c.titulo}</div>
+                    <div class="home-search-result-sub">${c.ciudad} · ${c.horario}</div>
+                  </div>
+                  <div class="home-search-result-price">${c.precioTexto}</div>
+                </a>`
+            )
+            .join('')
+        : `<div style="padding:24px 18px;text-align:center;color:#556159;font-size:14px;">No encontramos cursos que coincidan con tu búsqueda. Probá con otro término como <strong>Python</strong>, <strong>PLC</strong>, <strong>Cordero</strong> o <strong>Electricidad</strong>.</div>`;
+
+      const exploreParams = new URLSearchParams();
+      if (rawQuery) exploreParams.set('q', rawQuery);
+      if (hasRubro) exploreParams.set('filtro', state.rubro);
+      const exploreUrl = `pages/explorar-cursos.html${exploreParams.toString() ? '?' + exploreParams.toString() : ''}`;
+
+      searchDropdown.innerHTML = `
+        <div class="home-search-dropdown-header">
+          <span>${labelContext} (${matches.length} ${matches.length === 1 ? 'resultado' : 'resultados'})</span>
+          <button type="button" class="home-search-dropdown-close" aria-label="Cerrar resultados de búsqueda">×</button>
+        </div>
+        <div class="home-search-dropdown-list">${itemsHtml}</div>
+        <div class="home-search-dropdown-footer">
+          <span style="font-size:12px;color:#556159;">Hacé clic en un curso para ver su temario completo</span>
+          <a href="${exploreUrl}">Ver todos en Explorar Cursos →</a>
+        </div>`;
+
+      searchDropdown.style.display = 'block';
+
+      searchDropdown.querySelector('.home-search-dropdown-close')?.addEventListener('click', (e) => {
+        e.stopPropagation();
+        searchDropdown.style.display = 'none';
+      });
+
+      searchDropdown.querySelectorAll('[data-home-result-id]').forEach((link) => {
+        link.addEventListener('click', () => {
+          const cid = link.getAttribute('data-home-result-id');
+          const found = allCursos.find((c) => c.id === cid);
+          if (found && window.CapacitadosData) window.CapacitadosData.selectCourseForNavigation(found);
+        });
+      });
+    }
+
+    function getQuickMatches() {
+      const q = normalizeText(state.query);
+      return allCursos.filter((c) => {
+        if (state.rubro !== 'todos' && c.rubro !== state.rubro) return false;
+        if (!q) return true;
+        const hay = normalizeText(`${c.titulo} ${c.institucion} ${c.docente} ${c.rubro} ${c.ciudad} ${c.sede} ${c.modalidad} ${c.descripcion}`);
+        return hay.includes(q);
+      });
+    }
 
     let homeSearchInput = null;
     if (searchSlot) {
@@ -769,12 +845,20 @@
       homeSearchInput.addEventListener('input', () => {
         state.query = homeSearchInput.value;
         applyHomeFilters();
+        renderHomeSearchDropdown(getQuickMatches(), false);
+      });
+      homeSearchInput.addEventListener('focus', () => {
+        if ((homeSearchInput.value || '').trim()) {
+          renderHomeSearchDropdown(getQuickMatches(), false);
+        }
       });
       homeSearchInput.addEventListener('keydown', (e) => {
         if (e.key === 'Enter') {
           e.preventDefault();
           applyHomeFilters();
-          explorerSection?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          renderHomeSearchDropdown(getQuickMatches(), true);
+        } else if (e.key === 'Escape' && searchDropdown) {
+          searchDropdown.style.display = 'none';
         }
       });
     }
@@ -784,6 +868,9 @@
       homeCatSelect.addEventListener('change', () => {
         state.rubro = mapHomeCategoryToRubro(homeCatSelect.value);
         applyHomeFilters();
+        if ((state.query || '').trim() || state.rubro !== 'todos') {
+          renderHomeSearchDropdown(getQuickMatches(), true);
+        }
       });
     }
 
@@ -798,29 +885,15 @@
         if (homeSearchInput) state.query = homeSearchInput.value;
         if (homeCatSelect) state.rubro = mapHomeCategoryToRubro(homeCatSelect.value);
         applyHomeFilters();
-        explorerSection?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        renderHomeSearchDropdown(getQuickMatches(), true);
       });
     }
 
-    // Quick Search Chips (Tendencias)
-    const quickChips = document.querySelector('[data-node-id="32:5394"]');
-    if (quickChips) {
-      quickChips.querySelectorAll('a, [data-name="Button"]').forEach((chip) => {
-        chip.setAttribute('data-wired', 'true');
-        chip.setAttribute('data-interactive', 'true');
-        chip.addEventListener('click', (e) => {
-          e.preventDefault();
-          e.stopPropagation();
-          const txt = cleanText(chip);
-          if (homeSearchInput) {
-            homeSearchInput.value = txt;
-            state.query = txt;
-          }
-          applyHomeFilters();
-          explorerSection?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-        });
-      });
-    }
+    document.addEventListener('click', (e) => {
+      if (searchDropdown && omnisearchWrap && !omnisearchWrap.contains(e.target)) {
+        searchDropdown.style.display = 'none';
+      }
+    });
 
     // 3c. Checkboxes del Explorador de Inicio
     const homeCheckboxMap = {
