@@ -183,9 +183,9 @@ document.addEventListener('DOMContentLoaded', () => {
     ) {
       route = 'checkout-paso-1.html';
     } else if (txt.includes('Continuar a Medio de Pago')) {
-      route = 'checkout-paso-2.html';
+      if (!window.CapacitadosCheckoutActive) route = 'checkout-paso-2.html';
     } else if (txt.includes('Continuar a Revisión')) {
-      route = 'checkout-paso-3.html';
+      if (!window.CapacitadosCheckoutActive) route = 'checkout-paso-3.html';
     } else if (txt.includes('Confirmar Inscripción y Pagar')) {
       route = 'confirmacion.html';
     } else if (
@@ -243,32 +243,34 @@ document.addEventListener('DOMContentLoaded', () => {
   });
 
   // 5. Make Input fields editable so the user can type into search bars and checkout forms
-  document.querySelectorAll('[data-name="Input"], [data-name*="Input"]').forEach((inputBox) => {
-    if (inputBox.tagName === 'INPUT' || inputBox.querySelector('input')) return;
-    const textLeaf =
-      inputBox.querySelector('p') ||
-      inputBox.querySelector('[data-node-id]') ||
-      inputBox;
-    if (textLeaf) {
-      textLeaf.setAttribute('contenteditable', 'true');
-      textLeaf.setAttribute('spellcheck', 'false');
-      textLeaf.classList.add('proto-input-editable');
-      inputBox.style.cursor = 'text';
-      inputBox.addEventListener('click', () => {
-        textLeaf.focus();
-      });
-      textLeaf.addEventListener('keydown', (e) => {
-        if (e.key === 'Enter') {
-          e.preventDefault();
-          textLeaf.blur();
-          // If inside a search bar, go to explorar-cursos.html
-          if (inputBox.closest('[data-name*="Search"]')) {
-            window.location.href = resolveRoute('explorar-cursos.html');
+  if (!window.CapacitadosCheckoutActive) {
+    document.querySelectorAll('[data-name="Input"], [data-name*="Input"]').forEach((inputBox) => {
+      if (inputBox.tagName === 'INPUT' || inputBox.querySelector('input')) return;
+      const textLeaf =
+        inputBox.querySelector('p') ||
+        inputBox.querySelector('[data-node-id]') ||
+        inputBox;
+      if (textLeaf) {
+        textLeaf.setAttribute('contenteditable', 'true');
+        textLeaf.setAttribute('spellcheck', 'false');
+        textLeaf.classList.add('proto-input-editable');
+        inputBox.style.cursor = 'text';
+        inputBox.addEventListener('click', () => {
+          textLeaf.focus();
+        });
+        textLeaf.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter') {
+            e.preventDefault();
+            textLeaf.blur();
+            // If inside a search bar, go to explorar-cursos.html
+            if (inputBox.closest('[data-name*="Search"]')) {
+              window.location.href = resolveRoute('explorar-cursos.html');
+            }
           }
-        }
-      });
-    }
-  });
+        });
+      }
+    });
+  }
 
   // Helper to reflow grid cards cleanly after filtering or sorting
   function reflowGridCards(grid, colsCount) {
