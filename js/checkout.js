@@ -571,8 +571,9 @@
             mpPayBtn.textContent = '✓ Pago acreditado en Mercado Pago';
             if (mpStatusMsg) {
               mpStatusMsg.style.color = '#173b32';
-              mpStatusMsg.textContent = '✓ Acreditación verificada. Ya podés presionar "Continuar a Revisión".';
+              mpStatusMsg.textContent = '✓ Acreditación verificada. Los demás métodos se bloquearon para evitar doble cobro; presioná "Continuar a Revisión".';
             }
+            applyPaymentLockUI();
           }, 1100);
         });
       }
@@ -601,7 +602,29 @@
       });
     }
 
+    function applyPaymentLockUI() {
+      if (!mpVerified) return;
+      paymentCards.forEach((card) => {
+        const m = card.getAttribute('data-payment-method');
+        if (m !== 'mercadopago') {
+          card.style.opacity = '0.45';
+          card.style.cursor = 'not-allowed';
+          card.setAttribute('aria-disabled', 'true');
+          card.setAttribute('title', 'El pago ya fue acreditado con Mercado Pago');
+        }
+      });
+    }
+
     function switchPaymentMethod(method) {
+      if (mpVerified && method !== 'mercadopago') {
+        const mpMsg = document.getElementById('mp-status-msg');
+        if (mpMsg) {
+          mpMsg.style.color = '#173b32';
+          mpMsg.textContent = '✓ El pago ya fue acreditado con Mercado Pago. Para evitar doble cobro, los demás métodos están bloqueados. Presioná "Continuar a Revisión".';
+        }
+        return;
+      }
+
       selectedMethod = method;
       paymentCards.forEach((card) => {
         card.classList.toggle('is-selected', card.getAttribute('data-payment-method') === method);
@@ -609,7 +632,16 @@
 
       const isCard = method === 'tarjeta';
       if (cardGraphic) cardGraphic.style.display = isCard ? '' : 'none';
-      if (cardFieldsForm) cardFieldsForm.style.display = isCard ? '' : 'none';
+      if (cardFieldsForm) {
+        // Ocultar solo los campos de tarjeta, manteniendo SIEMPRE visible la barra inferior con "Continuar a Revisión"
+        const children = Array.from(cardFieldsForm.children);
+        children.forEach((child, idx) => {
+          const isActionsFooter = idx === children.length - 1 || (child.textContent || '').includes('Continuar a Revisión');
+          if (!isActionsFooter) {
+            child.style.display = isCard ? '' : 'none';
+          }
+        });
+      }
       if (mpPanel) mpPanel.style.display = method === 'mercadopago' ? 'block' : 'none';
       if (transferPanel) transferPanel.style.display = method === 'transferencia' ? 'block' : 'none';
 
@@ -618,6 +650,7 @@
       const trAmt = document.getElementById('transfer-total-amount');
       if (mpAmt) mpAmt.textContent = currentTotal > 0 ? `${formatARS(currentTotal)} ARS` : 'Gratuito';
       if (trAmt) trAmt.textContent = currentTotal > 0 ? `${formatARS(currentTotal)} ARS` : 'Gratuito';
+      applyPaymentLockUI();
     }
 
     paymentCards.forEach((card) => {
@@ -626,6 +659,7 @@
       });
     });
 
+    if (mpVerified) selectedMethod = 'mercadopago';
     switchPaymentMethod(selectedMethod);
 
     // Validar y guardar al presionar "Continuar a Revisión"
