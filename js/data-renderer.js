@@ -99,7 +99,7 @@
               </div>
             </div>
             <div class="absolute content-stretch flex items-center left-[12px] top-[12px]">
-              <div class="bg-[rgba(241,252,247,0.94)] content-stretch flex items-center px-[10px] py-[4px] relative rounded-[9999px] shrink-0 shadow-[0px_1px_3px_rgba(0,0,0,0.12)]">
+              <div class="course-img-badge bg-[rgba(241,252,247,0.96)] content-stretch flex items-center px-[10px] py-[4px] relative rounded-[9999px] shrink-0">
                 <div class="font-['Plus_Jakarta_Sans:Bold'] font-bold text-[#173b32] text-[11px] tracking-[0.7px] uppercase whitespace-nowrap">
                   <p class="leading-[16px]">${escapeHtml(curso.badgeModalidad)}</p>
                 </div>

@@ -9,7 +9,7 @@
     "rubros": ["Industria & Manufactura", "Tecnología & Robótica"],
     "icono": "assets/4a6d900b-0063-4ae8-b444-b7bbf869f685.svg",
     "badges": [
-      { "texto": "Verificado Oficial", "tipo": "verde", "icono": "assets/953e08d7-8936-43e9-b2c1-3f5e4e487875.svg" },
+      { "texto": "Academia verificada", "tipo": "verde", "icono": "assets/953e08d7-8936-43e9-b2c1-3f5e4e487875.svg" },
       { "texto": "Inserción Laboral", "tipo": "naranja", "icono": "assets/33830d9e-32dd-4bb7-8fc3-6cdedd0fd954.svg" },
       { "texto": "Becas Corporativas", "tipo": "gris" }
     ],

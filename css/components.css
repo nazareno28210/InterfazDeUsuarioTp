@@ -1097,3 +1097,24 @@ select.real-select--field:hover {
     margin-bottom: 18px;
   }
 }
+
+/* ==========================================================================
+   Contraste y contorno para badges de modalidad sobre imágenes de cursos
+   (Híbrido, Mixto, Online, Presencial)
+   ========================================================================== */
+[data-name="Article"] .absolute > .rounded-\[9999px\]:not([data-name="Button - Guardar curso"]),
+[data-name^="Article - Card"] .absolute > .rounded-\[9999px\]:not([data-name="Button - Guardar curso"]),
+[data-name="Card Visual Header"] .absolute > .rounded-\[9999px\],
+[data-curso-id] .absolute > .rounded-\[9999px\]:not([data-name="Button - Guardar curso"]),
+.course-img-badge {
+  border: 1.5px solid rgba(23, 59, 50, 0.45) !important;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.22) !important;
+}
+
+[data-name="Article"] .absolute > .bg-\[\#173b32\].rounded-\[9999px\],
+[data-name^="Article - Card"] .absolute > .bg-\[\#173b32\].rounded-\[9999px\],
+[data-name="Card Visual Header"] .absolute > .bg-\[rgba\(23\,59\,50\,0\.9\)\].rounded-\[9999px\],
+[data-name="Card Visual Header"] .absolute > .bg-\[\#173b32\].rounded-\[9999px\] {
+  border: 1.5px solid rgba(255, 255, 255, 0.85) !important;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35) !important;
+}

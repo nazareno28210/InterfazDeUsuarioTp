@@ -982,7 +982,7 @@
     </div>
     <div class="foot">
       <span>capacitados.ar · Tierra del Fuego, Argentina</span>
-      <span>Documento válido para presentar en sede · CAE Homologado</span>
+      <span>Comprobante de inscripción válido para presentar en sede</span>
     </div>
   </div>
 </body>
