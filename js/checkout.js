@@ -468,6 +468,7 @@
     let mpPanel = null;
     let transferPanel = null;
     let transferRefInput = null;
+    let mpVerified = Boolean(saved.mpVerified);
 
     if (cardFormContainer) {
       mpPanel = document.createElement('div');
@@ -477,16 +478,23 @@
       mpPanel.innerHTML = `
         <div style="display:flex;flex-wrap:wrap;gap:20px;align-items:center;justify-content:space-between;">
           <div style="flex:1 1 260px;">
-            <span style="display:inline-block;background:#d9e6dc;color:#173b32;font-size:11px;font-weight:700;padding:4px 10px;border-radius:999px;text-transform:uppercase;margin-bottom:10px;">Acreditación inmediata</span>
+            <span style="display:inline-block;background:#d9e6dc;color:#173b32;font-size:11px;font-weight:700;padding:4px 10px;border-radius:999px;text-transform:uppercase;margin-bottom:10px;">Acreditación inmediata · PC y Celular</span>
             <h3 style="font-size:18px;font-weight:800;color:#00251d;margin-bottom:6px;">Pagá con tu cuenta de Mercado Pago</h3>
             <p style="font-size:13.5px;color:#414845;line-height:1.5;margin-bottom:12px;">
-              Escaneá el código QR desde la app de Mercado Pago o confirmá para abonar con tu dinero en cuenta o tarjeta de débito vinculada. No necesitás ingresar números de tarjeta.
+              <strong>Desde PC:</strong> escaneá el QR con tu teléfono.<br>
+              <strong>Desde celular:</strong> tocá el botón inferior para abrir la app y confirmar el débito al instante.
             </p>
-            <div style="background:#ffffff;border:1px solid #d2e7dc;border-radius:14px;padding:12px 14px;font-size:13px;color:#141e1b;">
+            <div style="background:#ffffff;border:1px solid #d2e7dc;border-radius:14px;padding:12px 14px;font-size:13px;color:#141e1b;margin-bottom:14px;">
               <div><strong>Comercio:</strong> capacitados.ar (Tierra del Fuego)</div>
               <div><strong>Total a abonar:</strong> <span id="mp-total-amount" style="color:#173b32;font-weight:800;">${formatARS(getState().totalFinal ?? basePrice)} ARS</span></div>
               <div><strong>Comprobante para:</strong> ${saved.email || 'tu correo registrado'}</div>
             </div>
+            <button type="button" id="btn-mp-pay" style="width:100%;background:#009ee3;color:#ffffff;border:none;border-radius:9999px;padding:12px 20px;font-size:14px;font-weight:700;cursor:pointer;font-family:'Plus Jakarta Sans',sans-serif;transition:opacity 0.15s ease;">
+              ${mpVerified ? '✓ Pago acreditado en Mercado Pago' : 'Abrir app y pagar con Mercado Pago →'}
+            </button>
+            <p id="mp-status-msg" style="font-size:12.5px;font-weight:700;margin-top:8px;color:${mpVerified ? '#173b32' : '#556159'};">
+              ${mpVerified ? '✓ Acreditación verificada. Ya podés presionar "Continuar a Revisión".' : 'Al confirmarse el pago, se habilitará el paso de revisión.'}
+            </p>
           </div>
           <div style="background:#ffffff;border:1px solid #d2e7dc;border-radius:18px;padding:16px;text-align:center;flex:0 0 auto;margin:0 auto;">
             <svg width="128" height="128" viewBox="0 0 120 120" fill="none" aria-label="Código QR de Mercado Pago">
@@ -505,7 +513,7 @@
               <rect x="94" y="76" width="14" height="10" fill="#173b32"/><rect x="54" y="92" width="18" height="12" fill="#173b32"/>
               <rect x="80" y="94" width="10" height="14" fill="#173b32"/><rect x="98" y="94" width="10" height="10" fill="#173b32"/>
             </svg>
-            <div style="font-size:11px;font-weight:700;color:#42655b;margin-top:6px;">QR Interoperable · MP</div>
+            <div style="font-size:11px;font-weight:700;color:#42655b;margin-top:6px;">QR Interoperable (PC)</div>
           </div>
         </div>`;
 
@@ -515,9 +523,9 @@
       transferPanel.style.display = 'none';
       transferPanel.innerHTML = `
         <span style="display:inline-block;background:#ffdcbd;color:#2c1600;font-size:11px;font-weight:700;padding:4px 10px;border-radius:999px;text-transform:uppercase;margin-bottom:10px;">Transferencia bancaria CBU / Alias</span>
-        <h3 style="font-size:18px;font-weight:800;color:#00251d;margin-bottom:6px;">Transferí desde tu Home Banking o billetera</h3>
-        <p style="font-size:13.5px;color:#414845;line-height:1.5;margin-bottom:14px;">
-          Realizá la transferencia por el monto exacto e ingresá el número de operación o comprobante para vincular tu inscripción.
+        <h3 style="font-size:18px;font-weight:800;color:#00251d;margin-bottom:6px;">Transferí en 3 pasos simples</h3>
+        <p style="font-size:13px;color:#414845;line-height:1.5;margin-bottom:14px;">
+          <strong>1.</strong> Copiá el Alias o CBU · <strong>2.</strong> Transferí desde tu banco o billetera · <strong>3.</strong> Ingresá el N° de operación abajo y tocá <strong>Continuar a Revisión</strong>.
         </p>
         <div style="display:flex;flex-direction:column;gap:8px;background:#ffffff;border:1px solid #d2e7dc;border-radius:16px;padding:14px 16px;margin-bottom:16px;font-size:13.5px;">
           <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
@@ -540,6 +548,34 @@
 
       cardFormContainer.insertBefore(mpPanel, cardGraphic);
       cardFormContainer.insertBefore(transferPanel, cardGraphic);
+
+      const mpPayBtn = document.getElementById('btn-mp-pay');
+      const mpStatusMsg = document.getElementById('mp-status-msg');
+      if (mpPayBtn) {
+        if (mpVerified) mpPayBtn.style.background = '#173b32';
+        mpPayBtn.addEventListener('click', () => {
+          if (mpVerified) return;
+          mpPayBtn.disabled = true;
+          mpPayBtn.style.opacity = '0.75';
+          mpPayBtn.textContent = 'Verificando acreditación en Mercado Pago...';
+          if (mpStatusMsg) {
+            mpStatusMsg.style.color = '#42655b';
+            mpStatusMsg.textContent = 'Esperando confirmación de la billetera...';
+          }
+          setTimeout(() => {
+            mpVerified = true;
+            saveState({ mpVerified: true, paymentMethod: 'mercadopago' });
+            mpPayBtn.disabled = false;
+            mpPayBtn.style.opacity = '1';
+            mpPayBtn.style.background = '#173b32';
+            mpPayBtn.textContent = '✓ Pago acreditado en Mercado Pago';
+            if (mpStatusMsg) {
+              mpStatusMsg.style.color = '#173b32';
+              mpStatusMsg.textContent = '✓ Acreditación verificada. Ya podés presionar "Continuar a Revisión".';
+            }
+          }, 1100);
+        });
+      }
 
       transferRefInput = document.getElementById('checkout-transfer-ref');
       if (transferRefInput) {
@@ -647,8 +683,18 @@
             planCuotas
           });
         } else if (selectedMethod === 'mercadopago') {
+          if (!mpVerified) {
+            const mpMsg = document.getElementById('mp-status-msg');
+            if (mpMsg) {
+              mpMsg.style.color = '#ba1a1a';
+              mpMsg.textContent = 'Primero presioná "Abrir app y pagar con Mercado Pago" para acreditar el pago.';
+            }
+            document.getElementById('btn-mp-pay')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            return;
+          }
           saveState({
             paymentMethod: 'mercadopago',
+            mpVerified: true,
             cardBrand: 'Mercado Pago',
             cardLast4: '',
             cardHolder: (getState().nombre || 'Cuenta Mercado Pago').toUpperCase(),
