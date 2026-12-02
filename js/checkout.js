@@ -456,6 +456,142 @@
       });
     }
 
+    // ======================================================================
+    // Paneles dinámicos para los 3 métodos de pago (Tarjeta / MP / Transfer)
+    // ======================================================================
+    let selectedMethod = saved.paymentMethod || 'tarjeta';
+    const cardFormContainer = document.querySelector('[data-node-id="39:9305"]');
+    const cardGraphic = document.querySelector('[data-node-id="39:9306"]');
+    const cardFieldsForm = document.querySelector('[data-node-id="39:9333"]');
+    const paymentCards = document.querySelectorAll('.payment-method-card[data-payment-method]');
+
+    let mpPanel = null;
+    let transferPanel = null;
+    let transferRefInput = null;
+
+    if (cardFormContainer) {
+      mpPanel = document.createElement('div');
+      mpPanel.id = 'panel-mercadopago';
+      mpPanel.className = 'alt-payment-panel';
+      mpPanel.style.display = 'none';
+      mpPanel.innerHTML = `
+        <div style="display:flex;flex-wrap:wrap;gap:20px;align-items:center;justify-content:space-between;">
+          <div style="flex:1 1 260px;">
+            <span style="display:inline-block;background:#d9e6dc;color:#173b32;font-size:11px;font-weight:700;padding:4px 10px;border-radius:999px;text-transform:uppercase;margin-bottom:10px;">Acreditación inmediata</span>
+            <h3 style="font-size:18px;font-weight:800;color:#00251d;margin-bottom:6px;">Pagá con tu cuenta de Mercado Pago</h3>
+            <p style="font-size:13.5px;color:#414845;line-height:1.5;margin-bottom:12px;">
+              Escaneá el código QR desde la app de Mercado Pago o confirmá para abonar con tu dinero en cuenta o tarjeta de débito vinculada. No necesitás ingresar números de tarjeta.
+            </p>
+            <div style="background:#ffffff;border:1px solid #d2e7dc;border-radius:14px;padding:12px 14px;font-size:13px;color:#141e1b;">
+              <div><strong>Comercio:</strong> capacitados.ar (Tierra del Fuego)</div>
+              <div><strong>Total a abonar:</strong> <span id="mp-total-amount" style="color:#173b32;font-weight:800;">${formatARS(getState().totalFinal ?? basePrice)} ARS</span></div>
+              <div><strong>Comprobante para:</strong> ${saved.email || 'tu correo registrado'}</div>
+            </div>
+          </div>
+          <div style="background:#ffffff;border:1px solid #d2e7dc;border-radius:18px;padding:16px;text-align:center;flex:0 0 auto;margin:0 auto;">
+            <svg width="128" height="128" viewBox="0 0 120 120" fill="none" aria-label="Código QR de Mercado Pago">
+              <rect width="120" height="120" rx="10" fill="#ffffff"/>
+              <rect x="10" y="10" width="32" height="32" rx="4" stroke="#173b32" stroke-width="6"/>
+              <rect x="20" y="20" width="12" height="12" fill="#173b32"/>
+              <rect x="78" y="10" width="32" height="32" rx="4" stroke="#173b32" stroke-width="6"/>
+              <rect x="88" y="20" width="12" height="12" fill="#173b32"/>
+              <rect x="10" y="78" width="32" height="32" rx="4" stroke="#173b32" stroke-width="6"/>
+              <rect x="20" y="88" width="12" height="12" fill="#173b32"/>
+              <rect x="52" y="14" width="8" height="8" fill="#173b32"/><rect x="64" y="26" width="8" height="8" fill="#173b32"/>
+              <rect x="52" y="42" width="16" height="16" rx="3" fill="#009ee3"/>
+              <rect x="14" y="54" width="10" height="8" fill="#173b32"/><rect x="30" y="54" width="12" height="8" fill="#173b32"/>
+              <rect x="76" y="52" width="12" height="8" fill="#173b32"/><rect x="96" y="52" width="12" height="12" fill="#173b32"/>
+              <rect x="54" y="72" width="10" height="10" fill="#173b32"/><rect x="72" y="72" width="14" height="8" fill="#173b32"/>
+              <rect x="94" y="76" width="14" height="10" fill="#173b32"/><rect x="54" y="92" width="18" height="12" fill="#173b32"/>
+              <rect x="80" y="94" width="10" height="14" fill="#173b32"/><rect x="98" y="94" width="10" height="10" fill="#173b32"/>
+            </svg>
+            <div style="font-size:11px;font-weight:700;color:#42655b;margin-top:6px;">QR Interoperable · MP</div>
+          </div>
+        </div>`;
+
+      transferPanel = document.createElement('div');
+      transferPanel.id = 'panel-transferencia';
+      transferPanel.className = 'alt-payment-panel';
+      transferPanel.style.display = 'none';
+      transferPanel.innerHTML = `
+        <span style="display:inline-block;background:#ffdcbd;color:#2c1600;font-size:11px;font-weight:700;padding:4px 10px;border-radius:999px;text-transform:uppercase;margin-bottom:10px;">Transferencia bancaria CBU / Alias</span>
+        <h3 style="font-size:18px;font-weight:800;color:#00251d;margin-bottom:6px;">Transferí desde tu Home Banking o billetera</h3>
+        <p style="font-size:13.5px;color:#414845;line-height:1.5;margin-bottom:14px;">
+          Realizá la transferencia por el monto exacto e ingresá el número de operación o comprobante para vincular tu inscripción.
+        </p>
+        <div style="display:flex;flex-direction:column;gap:8px;background:#ffffff;border:1px solid #d2e7dc;border-radius:16px;padding:14px 16px;margin-bottom:16px;font-size:13.5px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+            <span><strong>Alias:</strong> CAPACITADOS.TDF</span>
+            <button type="button" class="copy-pill-btn" data-copy="CAPACITADOS.TDF">Copiar Alias</button>
+          </div>
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+            <span><strong>CBU:</strong> 0110599540059912345678</span>
+            <button type="button" class="copy-pill-btn" data-copy="0110599540059912345678">Copiar CBU</button>
+          </div>
+          <div><strong>Titular:</strong> Capacitados.ar Formación TDF · <strong>CUIT:</strong> 30-71684210-9</div>
+          <div><strong>Monto exacto a transferir:</strong> <span id="transfer-total-amount" style="color:#173b32;font-weight:800;">${formatARS(getState().totalFinal ?? basePrice)} ARS</span></div>
+        </div>
+        <div>
+          <label for="checkout-transfer-ref" style="display:block;font-size:13px;font-weight:700;color:#141e1b;margin-bottom:6px;">Número de operación / comprobante (solo números)</label>
+          <div data-name="Input" style="background:#ffffff;border:1px solid rgba(23,59,50,0.2);border-radius:48px;padding:12px 18px;">
+            <input id="checkout-transfer-ref" type="text" inputmode="numeric" maxlength="16" placeholder="Ej: 48291034" value="${saved.transferRef || ''}" style="width:100%;border:none;outline:none;background:transparent;font-family:'Plus Jakarta Sans',sans-serif;font-size:15px;color:#141e1b;" />
+          </div>
+        </div>`;
+
+      cardFormContainer.insertBefore(mpPanel, cardGraphic);
+      cardFormContainer.insertBefore(transferPanel, cardGraphic);
+
+      transferRefInput = document.getElementById('checkout-transfer-ref');
+      if (transferRefInput) {
+        transferRefInput.addEventListener('keydown', (e) => {
+          const allowed = ['Backspace', 'Delete', 'Tab', 'ArrowLeft', 'ArrowRight', 'Home', 'End', 'Enter'];
+          if (allowed.includes(e.key) || e.ctrlKey || e.metaKey) return;
+          if (!/^[0-9]$/.test(e.key)) e.preventDefault();
+        });
+        transferRefInput.addEventListener('input', () => {
+          transferRefInput.value = transferRefInput.value.replace(/\D/g, '').slice(0, 16);
+          clearFieldError(transferRefInput.closest('[data-name="Input"]'));
+        });
+      }
+
+      transferPanel.querySelectorAll('[data-copy]').forEach((copyBtn) => {
+        copyBtn.addEventListener('click', () => {
+          const val = copyBtn.getAttribute('data-copy');
+          navigator.clipboard?.writeText(val).catch(() => {});
+          const prev = copyBtn.textContent;
+          copyBtn.textContent = '✓ ¡Copiado!';
+          setTimeout(() => { copyBtn.textContent = prev; }, 1600);
+        });
+      });
+    }
+
+    function switchPaymentMethod(method) {
+      selectedMethod = method;
+      paymentCards.forEach((card) => {
+        card.classList.toggle('is-selected', card.getAttribute('data-payment-method') === method);
+      });
+
+      const isCard = method === 'tarjeta';
+      if (cardGraphic) cardGraphic.style.display = isCard ? '' : 'none';
+      if (cardFieldsForm) cardFieldsForm.style.display = isCard ? '' : 'none';
+      if (mpPanel) mpPanel.style.display = method === 'mercadopago' ? 'block' : 'none';
+      if (transferPanel) transferPanel.style.display = method === 'transferencia' ? 'block' : 'none';
+
+      const currentTotal = getState().totalFinal ?? basePrice;
+      const mpAmt = document.getElementById('mp-total-amount');
+      const trAmt = document.getElementById('transfer-total-amount');
+      if (mpAmt) mpAmt.textContent = currentTotal > 0 ? `${formatARS(currentTotal)} ARS` : 'Gratuito';
+      if (trAmt) trAmt.textContent = currentTotal > 0 ? `${formatARS(currentTotal)} ARS` : 'Gratuito';
+    }
+
+    paymentCards.forEach((card) => {
+      card.addEventListener('click', () => {
+        switchPaymentMethod(card.getAttribute('data-payment-method'));
+      });
+    });
+
+    switchPaymentMethod(selectedMethod);
+
     // Validar y guardar al presionar "Continuar a Revisión"
     const continueBtns = Array.from(document.querySelectorAll('a, button, [data-name*="Button"]')).filter((el) =>
       (el.textContent || '').includes('Continuar a Revisión')
@@ -468,46 +604,72 @@
         e.preventDefault();
         e.stopPropagation();
 
-        let valid = true;
-        const digits = (cardNumberInput?.value || '').replace(/\D/g, '');
-        const holder = (cardHolderInput?.value || '').trim().toUpperCase();
-        const expiry = (cardExpiryInput?.value || '').trim();
-        const cvv = (cardCvvInput?.value || '').replace(/\D/g, '');
+        const currentTotal = getState().totalFinal ?? basePrice;
 
-        if (digits.length !== 16) {
-          showFieldError(cardNumberInput, 'Ingresá los 16 dígitos de tu tarjeta.');
-          valid = false;
-        }
-        if (holder.length < 3) {
-          showFieldError(cardHolderInput, 'Ingresá el nombre del titular como figura en la tarjeta.');
-          valid = false;
-        }
-        const expMatch = expiry.match(/^(\d{2})\/(\d{2})$/);
-        if (!expMatch || Number(expMatch[1]) < 1 || Number(expMatch[1]) > 12) {
-          showFieldError(cardExpiryInput, 'Ingresá un vencimiento válido (MM/AA).');
-          valid = false;
-        }
-        if (cvv.length < 3 || cvv.length > 4) {
-          showFieldError(cardCvvInput, 'Ingresá un código de seguridad de 3 o 4 dígitos.');
-          valid = false;
-        }
+        if (selectedMethod === 'tarjeta') {
+          let valid = true;
+          const digits = (cardNumberInput?.value || '').replace(/\D/g, '');
+          const holder = (cardHolderInput?.value || '').trim().toUpperCase();
+          const expiry = (cardExpiryInput?.value || '').trim();
+          const cvv = (cardCvvInput?.value || '').replace(/\D/g, '');
 
-        if (!valid) {
-          const firstErr = document.querySelector('.checkout-field-error');
-          firstErr?.scrollIntoView({ behavior: 'smooth', block: 'center' });
-          return;
+          if (digits.length !== 16) {
+            showFieldError(cardNumberInput, 'Ingresá los 16 dígitos de tu tarjeta.');
+            valid = false;
+          }
+          if (holder.length < 3) {
+            showFieldError(cardHolderInput, 'Ingresá el nombre del titular como figura en la tarjeta.');
+            valid = false;
+          }
+          const expMatch = expiry.match(/^(\d{2})\/(\d{2})$/);
+          if (!expMatch || Number(expMatch[1]) < 1 || Number(expMatch[1]) > 12) {
+            showFieldError(cardExpiryInput, 'Ingresá un vencimiento válido (MM/AA).');
+            valid = false;
+          }
+          if (cvv.length < 3 || cvv.length > 4) {
+            showFieldError(cardCvvInput, 'Ingresá un código de seguridad de 3 o 4 dígitos.');
+            valid = false;
+          }
+
+          if (!valid) {
+            document.querySelector('.checkout-field-error')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            return;
+          }
+
+          const planCuotas = cuotasSelect?.value || `3 cuotas fijas de ${formatARS(Math.round(currentTotal / 3))} ARS`;
+          saveState({
+            paymentMethod: 'tarjeta',
+            cardNumber: digits,
+            cardLast4: digits.slice(-4),
+            cardBrand: detectCardBrand(digits),
+            cardHolder: holder,
+            cardExpiry: expiry,
+            planCuotas
+          });
+        } else if (selectedMethod === 'mercadopago') {
+          saveState({
+            paymentMethod: 'mercadopago',
+            cardBrand: 'Mercado Pago',
+            cardLast4: '',
+            cardHolder: (getState().nombre || 'Cuenta Mercado Pago').toUpperCase(),
+            planCuotas: currentTotal > 0 ? `Mercado Pago · 1 pago de ${formatARS(currentTotal)} ARS` : 'Gratuito (Becado)'
+          });
+        } else if (selectedMethod === 'transferencia') {
+          const ref = (transferRefInput?.value || '').replace(/\D/g, '');
+          if (ref.length < 6) {
+            showFieldError(transferRefInput, 'Ingresá el número de operación/comprobante (mínimo 6 dígitos).');
+            transferRefInput?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            return;
+          }
+          saveState({
+            paymentMethod: 'transferencia',
+            transferRef: ref,
+            cardBrand: 'Transferencia Bancaria',
+            cardLast4: '',
+            cardHolder: `COMPROBANTE N° ${ref}`,
+            planCuotas: currentTotal > 0 ? `Transferencia Bancaria · ${formatARS(currentTotal)} ARS` : 'Gratuito (Becado)'
+          });
         }
-
-        const planCuotas = cuotasSelect?.value || `3 cuotas fijas de ${formatARS(Math.round((getState().totalFinal ?? basePrice) / 3))} ARS`;
-
-        saveState({
-          cardNumber: digits,
-          cardLast4: digits.slice(-4),
-          cardBrand: detectCardBrand(digits),
-          cardHolder: holder,
-          cardExpiry: expiry,
-          planCuotas
-        });
 
         window.location.href = 'checkout-paso-3.html';
       });
@@ -525,12 +687,19 @@
     if (saved.nombre) setNodeText('39:9625', saved.nombre);
     if (saved.dni) setNodeText('39:9629', `DNI ${Number(saved.dni).toLocaleString('es-AR')}`);
     if (saved.email) setNodeText('39:9641', saved.email);
-    if (saved.cardLast4) {
-      setNodeText('39:9670', `${saved.cardBrand || 'Tarjeta de Crédito'} terminada en •••• ${saved.cardLast4}`);
-    }
-    if (saved.cardHolder) setNodeText('39:9672', saved.cardHolder);
 
-    setNodeText('39:9679', total > 0 ? `${formatARS(cuota3)} ARS ` : 'Gratuito ');
+    if (saved.paymentMethod === 'mercadopago') {
+      setNodeText('39:9670', 'Mercado Pago · Dinero en cuenta / QR');
+      setNodeText('39:9672', 'ACREDITACIÓN AL INSTANTE');
+    } else if (saved.paymentMethod === 'transferencia') {
+      setNodeText('39:9670', 'Transferencia Bancaria (Alias CAPACITADOS.TDF)');
+      setNodeText('39:9672', `COMPROBANTE N° ${saved.transferRef || 'REGISTRADO'}`);
+    } else if (saved.cardLast4) {
+      setNodeText('39:9670', `${saved.cardBrand || 'Tarjeta de Crédito'} terminada en •••• ${saved.cardLast4}`);
+      if (saved.cardHolder) setNodeText('39:9672', saved.cardHolder);
+    }
+
+    setNodeText('39:9679', total > 0 ? (saved.paymentMethod === 'tarjeta' ? `${formatARS(cuota3)} ARS ` : `${formatARS(total)} ARS `) : 'Gratuito ');
     setNodeText('39:9727', total > 0 ? `Confirmar Inscripción y Pagar ${formatARS(total)} ARS` : 'Confirmar Inscripción Gratuita');
     setNodeText('39:9780', total > 0 ? `${formatARS(total)} ARS` : 'Gratuito');
     setNodeText('39:9800', total > 0 ? `${formatARS(total)} ` : 'Gratuito');
@@ -549,9 +718,14 @@
     const telefono = saved.telefono || 'No informado';
     const cursoTitulo = saved.cursoTitulo || curso.titulo;
     const institucion = saved.cursoInstitucion || curso.institucion || 'capacitados.ar';
-    const medioPago = saved.cardLast4
-      ? `${saved.cardBrand || 'Tarjeta de Crédito'} terminada en •••• ${saved.cardLast4}`
-      : 'Pago online verificado';
+    let medioPago = 'Pago online verificado';
+    if (saved.paymentMethod === 'mercadopago') {
+      medioPago = 'Mercado Pago (Dinero en cuenta / QR)';
+    } else if (saved.paymentMethod === 'transferencia') {
+      medioPago = `Transferencia Bancaria · Ref. N° ${saved.transferRef || nroOp}`;
+    } else if (saved.cardLast4) {
+      medioPago = `${saved.cardBrand || 'Tarjeta de Crédito'} terminada en •••• ${saved.cardLast4}`;
+    }
     const planCuotas = saved.planCuotas || (total > 0 ? `1 pago de ${formatARS(total)} ARS` : 'Beca 100% (Sin arancel)');
     const totalTexto = total > 0 ? `${formatARS(total)} ARS` : 'Gratuito (Becado)';
     const cuponLine = saved.couponCode

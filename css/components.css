@@ -883,3 +883,78 @@ select.real-select--field:hover {
     padding-left: 70px;
   }
 }
+
+/* ==========================================================================
+   Payment Method Selector Cards & Dynamic Panels (checkout-paso-2.html)
+   ========================================================================== */
+.payment-method-card {
+  background: #f4fbf8;
+  border: 2px solid rgba(23, 59, 50, 0.1);
+  cursor: pointer;
+  transition: all 0.18s ease;
+  user-select: none;
+}
+
+.payment-method-card:hover {
+  background: #eaf6f1;
+  border-color: rgba(23, 59, 50, 0.28);
+}
+
+.payment-method-card.is-selected {
+  background: #e5f0eb;
+  border-color: #173b32;
+  box-shadow: 0 6px 16px -4px rgba(23, 59, 50, 0.14);
+}
+
+.payment-radio-dot {
+  width: 20px;
+  height: 20px;
+  border-radius: 9999px;
+  background: #dae5e0;
+  border: 2px solid #c1cec8;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.18s ease;
+}
+
+.payment-method-card.is-selected .payment-radio-dot {
+  background: #00251d;
+  border-color: #00251d;
+}
+
+.payment-method-card.is-selected .payment-radio-dot::after {
+  content: '';
+  width: 8px;
+  height: 8px;
+  border-radius: 9999px;
+  background: #ffffff;
+}
+
+.alt-payment-panel {
+  width: 100%;
+  background: #f4fbf8;
+  border: 1px solid #d2e7dc;
+  border-radius: 24px;
+  padding: 24px;
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  animation: syllabusFadeIn 0.2s ease-out;
+}
+
+.copy-pill-btn {
+  border: 1px solid rgba(23, 59, 50, 0.2);
+  background: #ffffff;
+  color: #173b32;
+  border-radius: 9999px;
+  padding: 4px 12px;
+  font-size: 11.5px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.copy-pill-btn:hover {
+  background: #173b32;
+  color: #ffffff;
+}

@@ -706,7 +706,8 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   // 5e. Interactive Payment Method Tabs (checkout-paso-2.html & cancelacion.html)
-  document.querySelectorAll('[data-name="Payment Method Tabs"]').forEach((tabGroup) => {
+  if (!window.CapacitadosCheckoutActive) {
+    document.querySelectorAll('[data-name="Payment Method Tabs"]').forEach((tabGroup) => {
     const tabs = Array.from(tabGroup.children);
     tabs.forEach((tab) => {
       tab.setAttribute('data-interactive', 'true');
@@ -770,6 +771,7 @@ document.addEventListener('DOMContentLoaded', () => {
       });
     });
   });
+  }
 
   // 6. Interactive Syllabus Accordion on detalle-curso.html
   if (currentPage === 'detalle-curso.html') {
