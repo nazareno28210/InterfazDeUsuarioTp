@@ -137,19 +137,27 @@
     return input;
   }
 
+  function getErrorHost(box) {
+    if (!box || !box.parentElement) return null;
+    const parent = box.parentElement;
+    // Si el padre directo es una fila horizontal (flex sin flex-col), insertar el error en el contenedor vertical padre
+    const isRowFlex = parent.classList.contains('flex') && !parent.classList.contains('flex-col');
+    return isRowFlex && parent.parentElement ? parent.parentElement : parent;
+  }
+
   function showFieldError(inputEl, message) {
     if (!inputEl) return;
     const box = inputEl.closest('[data-name="Input"]') || inputEl.parentElement;
     if (!box) return;
     box.style.boxShadow = 'inset 0 0 0 2px #ba1a1a';
-    const parent = box.parentElement;
-    if (!parent) return;
-    let err = parent.querySelector('.checkout-field-error');
+    const host = getErrorHost(box);
+    if (!host) return;
+    let err = host.querySelector('.checkout-field-error');
     if (!err) {
       err = document.createElement('p');
       err.className = 'checkout-field-error';
-      err.style.cssText = "color:#ba1a1a;font-size:12px;font-weight:600;margin-top:4px;padding-left:12px;font-family:'Plus Jakarta Sans',sans-serif;";
-      parent.appendChild(err);
+      err.style.cssText = "color:#ba1a1a;font-size:12px;font-weight:600;margin-top:4px;padding-left:12px;width:100%;font-family:'Plus Jakarta Sans',sans-serif;";
+      host.appendChild(err);
     }
     err.textContent = message;
   }
@@ -157,7 +165,8 @@
   function clearFieldError(box) {
     if (!box) return;
     box.style.boxShadow = '';
-    const err = box.parentElement?.querySelector('.checkout-field-error');
+    const host = getErrorHost(box);
+    const err = host?.querySelector('.checkout-field-error');
     if (err) err.remove();
   }
 
@@ -466,13 +475,13 @@
         e.preventDefault();
         e.stopPropagation();
         const code = (couponInput.value || '').trim().toUpperCase();
-        const couponBox = couponInput.closest('[data-name="Input"]');
-        let msg = couponBox?.parentElement?.parentElement?.querySelector('.coupon-feedback');
-        if (!msg && couponBox?.parentElement?.parentElement) {
+        const couponRow = document.querySelector('[data-node-id="39:9512"]') || couponInput.closest('[data-name="Input"]')?.parentElement?.parentElement;
+        let msg = couponRow?.parentElement?.querySelector('.coupon-feedback');
+        if (!msg && couponRow) {
           msg = document.createElement('p');
           msg.className = 'coupon-feedback';
-          msg.style.cssText = "font-size:12px;font-weight:600;margin-top:6px;font-family:'Plus Jakarta Sans',sans-serif;";
-          couponBox.parentElement.parentElement.appendChild(msg);
+          msg.style.cssText = "width:100%;font-size:12px;font-weight:600;margin-top:6px;padding-left:6px;font-family:'Plus Jakarta Sans',sans-serif;";
+          couponRow.insertAdjacentElement('afterend', msg);
         }
         if (COUPONS[code]) {
           discountPercent = COUPONS[code].percent;
