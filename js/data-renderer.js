@@ -90,87 +90,78 @@
     const barColor = curso.cuposUrgente ? 'bg-[#d29049]' : 'bg-[#42655b]';
 
     return `
-      <div class="bg-white col-${col} content-stretch flex flex-col items-start justify-between justify-self-stretch overflow-clip relative rounded-[32px] row-${row} self-start shadow-[0px_2px_8px_0px_rgba(23,59,50,0.04)]" data-curso-id="${escapeHtml(curso.id)}" data-rubro="${escapeHtml(curso.rubro)}" data-ciudad="${escapeHtml(curso.ciudad)}" data-modalidad="${escapeHtml(curso.modalidad)}" data-precio="${curso.precio}" data-rating="${curso.rating}" data-name="Article - Card ${index + 1}: ${escapeHtml(curso.titulo)}">
+      <div class="bg-white col-${col} content-stretch flex flex-col items-start justify-between justify-self-stretch overflow-clip relative rounded-[28px] row-${row} self-stretch h-full shadow-[0px_2px_8px_0px_rgba(23,59,50,0.04)]" data-curso-id="${escapeHtml(curso.id)}" data-rubro="${escapeHtml(curso.rubro)}" data-ciudad="${escapeHtml(curso.ciudad)}" data-modalidad="${escapeHtml(curso.modalidad)}" data-precio="${curso.precio}" data-rating="${curso.rating}" data-name="Article - Card ${index + 1}: ${escapeHtml(curso.titulo)}">
         <div class="content-stretch flex flex-col isolate items-start relative w-full">
           <div class="bg-[#e5f0eb] content-stretch flex flex-col items-start justify-center overflow-clip relative w-full z-[2]">
-            <div class="h-[160.11px] relative shrink-0 w-full">
+            <div class="h-[160px] relative shrink-0 w-full">
               <div class="absolute inset-0 overflow-hidden pointer-events-none">
                 <img alt="${escapeHtml(curso.titulo)}" class="absolute h-full left-0 max-w-none top-0 w-full object-cover" src="${assetPrefix}${escapeHtml(curso.imagen)}">
               </div>
             </div>
-            <div class="absolute content-stretch flex flex-col gap-[6px] items-start justify-center left-[12px] top-[12px] max-w-[calc(100%-56px)]">
-              <div class="bg-[#d9e6dc] content-stretch flex flex-col items-start px-[10px] py-[4px] relative rounded-[9999px] shrink-0">
-                <div class="[word-break:break-word] flex flex-col font-['Liberation_Serif:Bold'] justify-center leading-[0] not-italic relative shrink-0 text-[#5b675f] text-[16px] tracking-[0.8px] uppercase whitespace-nowrap">
-                  <p class="leading-[24px]">${escapeHtml(curso.badgeModalidad)}</p>
-                </div>
-              </div>
-              <div class="bg-[#ffdcbd] content-stretch flex flex-col items-start px-[10px] py-[4px] relative rounded-[9999px] shrink-0">
-                <div class="[word-break:break-word] flex flex-col font-['Liberation_Serif:Bold'] justify-center leading-[0] not-italic relative shrink-0 text-[#2c1600] text-[16px]">
-                  <p class="leading-[24px]">${escapeHtml(curso.badgeDestacado)}</p>
+            <div class="absolute content-stretch flex items-center left-[12px] top-[12px]">
+              <div class="bg-[rgba(241,252,247,0.94)] content-stretch flex items-center px-[10px] py-[4px] relative rounded-[9999px] shrink-0 shadow-[0px_1px_3px_rgba(0,0,0,0.12)]">
+                <div class="font-['Plus_Jakarta_Sans:Bold'] font-bold text-[#173b32] text-[11px] tracking-[0.7px] uppercase whitespace-nowrap">
+                  <p class="leading-[16px]">${escapeHtml(curso.badgeModalidad)}</p>
                 </div>
               </div>
             </div>
           </div>
-          <div class="content-stretch flex flex-col gap-[4px] items-start pb-[16px] pt-[15px] px-[16px] relative w-full z-[1]">
+          <div class="content-stretch flex flex-col gap-[6px] items-start pb-[14px] pt-[14px] px-[16px] relative w-full z-[1]">
             <div class="content-stretch flex flex-col items-start relative shrink-0 w-full">
-              <div class="[word-break:break-word] flex flex-col font-['Liberation_Serif:Bold'] justify-center leading-[0] not-italic relative shrink-0 text-[#d29049] text-[11px] tracking-[0.55px] uppercase w-full">
-                <p class="leading-[13.2px]">${escapeHtml(curso.institucion)}</p>
+              <div class="font-['Plus_Jakarta_Sans:Bold'] font-bold text-[#d29049] text-[11px] tracking-[0.55px] uppercase w-full" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">
+                <p class="leading-[14px]">${escapeHtml(curso.institucion)}</p>
               </div>
             </div>
-            <div class="overflow-clip relative w-full flex items-center" data-name="Heading 3">
-              <div class="[word-break:break-word] flex flex-col font-['Liberation_Serif:Bold'] justify-center leading-[0] not-italic text-[#00251d] text-[20px] tracking-[-0.2px] relative">
-                <p class="leading-[27.5px] mb-0">${escapeHtml(curso.titulo)}</p>
+            <div class="overflow-clip relative w-full flex items-start" data-name="Heading 3" style="min-height:48px;">
+              <div class="font-['Bricolage_Grotesque:Bold'] font-bold text-[#00251d] text-[18px] tracking-[-0.2px] relative w-full" style="display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;">
+                <p class="leading-[24px] mb-0">${escapeHtml(curso.titulo)}</p>
               </div>
             </div>
-            <div class="content-stretch flex gap-[4px] items-center relative w-full">
+            <div class="content-stretch flex gap-[5px] items-center relative w-full">
               <div class="h-[13.333px] relative shrink-0 w-[10.667px]">
                 <img alt="" class="absolute block inset-0 max-w-none size-full" src="${assetPrefix}assets/f65115ff-ee88-41a7-ba9e-77163a14ce3b.svg">
               </div>
-              <div class="overflow-clip relative flex items-center">
-                <div class="[word-break:break-word] flex flex-col font-['Liberation_Serif:Regular'] justify-center leading-[0] not-italic overflow-hidden text-[#414845] text-[14px] text-ellipsis relative">
-                  <p class="leading-[20.3px]">${escapeHtml(curso.sede)}</p>
+              <div class="overflow-hidden relative flex-1 min-w-0">
+                <div class="font-['Plus_Jakarta_Sans:Regular'] text-[#414845] text-[13px]" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">
+                  <p class="leading-[18px]" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escapeHtml(curso.sede)}</p>
                 </div>
               </div>
             </div>
-            <div class="content-stretch flex gap-[8px] items-center pt-[4px] relative shrink-0 w-full">
+            <div class="content-stretch flex gap-[8px] items-center pt-[2px] relative shrink-0 w-full">
               <div class="bg-[#173b32] flex items-center justify-center rounded-[9999px] shrink-0 size-[24px] text-[10px] font-bold text-white">
                 <span>${escapeHtml(curso.docenteIniciales)}</span>
               </div>
-              <div class="content-stretch flex flex-col items-start relative shrink-0">
-                <div class="[word-break:break-word] flex flex-col font-['Liberation_Serif:Regular'] justify-center leading-[0] not-italic relative shrink-0 text-[#414845] text-[12px]">
-                  <p class="leading-[16px]">${escapeHtml(curso.docente)}</p>
+              <div class="overflow-hidden flex-1 min-w-0">
+                <div class="font-['Plus_Jakarta_Sans:Medium'] text-[#414845] text-[12.5px]" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">
+                  <p class="leading-[16px]" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escapeHtml(curso.docente)}</p>
                 </div>
               </div>
             </div>
-            <div class="content-stretch flex items-center justify-between pt-[8px] relative w-full responsive-wrap-mobile">
-              <div class="content-stretch flex gap-[4px] items-center relative">
+            <div class="content-stretch flex items-center justify-between gap-[8px] pt-[6px] relative w-full">
+              <div class="content-stretch flex gap-[4px] items-center relative min-w-0 flex-1">
                 <div class="relative shrink-0 size-[12.5px]">
                   <img alt="" class="absolute block inset-0 max-w-none size-full" src="${assetPrefix}assets/5c81c570-e03b-42ac-8bc3-972e618243b1.svg">
                 </div>
-                <div class="[word-break:break-word] flex flex-col font-['Liberation_Serif:Regular'] justify-center leading-[0] not-italic relative text-[#414845] text-[12px]">
-                  <p class="leading-[16px]">${escapeHtml(curso.horario)}</p>
+                <div class="font-['Plus_Jakarta_Sans:Regular'] text-[#414845] text-[12px] min-w-0" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">
+                  <p class="leading-[16px]" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escapeHtml(curso.duracion)}</p>
                 </div>
               </div>
-              <div class="content-stretch flex gap-[2px] items-center relative shrink-0">
+              <div class="content-stretch flex gap-[3px] items-center relative shrink-0">
                 <div class="h-[11.083px] relative shrink-0 w-[11.667px]">
                   <img alt="" class="absolute block inset-0 max-w-none size-full" src="${assetPrefix}assets/f7568300-bd9d-4ac3-a05c-0bb5ffd86e02.svg">
                 </div>
-                <div class="[word-break:break-word] flex flex-col font-['Liberation_Serif:Bold'] justify-center leading-[0] not-italic relative shrink-0 text-[#d29049] text-[12px] whitespace-nowrap">
+                <div class="font-['Plus_Jakarta_Sans:Bold'] font-bold text-[#d29049] text-[12px] whitespace-nowrap">
                   <p class="leading-[16px]">${curso.rating.toFixed(1)} (${curso.resenas})</p>
                 </div>
               </div>
             </div>
-            <div class="content-stretch flex flex-col gap-[4px] items-start pt-[8px] relative w-full" data-name="Micro progress cupos">
-              <div class="content-stretch flex items-start justify-between pr-[0.01px] relative w-full responsive-wrap-mobile">
-                <div class="content-stretch flex flex-col items-start relative self-stretch shrink-0">
-                  <div class="[word-break:break-word] flex flex-col font-['Liberation_Serif:Bold'] justify-center leading-[0] not-italic relative shrink-0 ${cupoColor} text-[11px]">
-                    <p class="leading-[16.5px]">${escapeHtml(curso.cuposTexto)}</p>
-                  </div>
+            <div class="content-stretch flex flex-col gap-[4px] items-start pt-[6px] relative w-full" data-name="Micro progress cupos">
+              <div class="content-stretch flex items-center justify-between relative w-full">
+                <div class="font-['Plus_Jakarta_Sans:Bold'] font-bold ${cupoColor} text-[11px] whitespace-nowrap">
+                  <p class="leading-[15px]">${escapeHtml(curso.cuposTexto)}</p>
                 </div>
-                <div class="content-stretch flex flex-col items-start relative self-stretch shrink-0">
-                  <div class="[word-break:break-word] flex flex-col font-['Liberation_Serif:Regular'] justify-center leading-[0] not-italic relative shrink-0 text-[#717975] text-[11px] whitespace-nowrap">
-                    <p class="leading-[16.5px]">${curso.inscriptos}/${curso.cupoMax} inscriptos</p>
-                  </div>
+                <div class="font-['Plus_Jakarta_Sans:Regular'] text-[#717975] text-[11px] whitespace-nowrap">
+                  <p class="leading-[15px]">${curso.inscriptos}/${curso.cupoMax} inscriptos</p>
                 </div>
               </div>
               <div class="bg-[#d9e6dc] h-[6px] overflow-clip relative rounded-[9999px] shrink-0 w-full">
@@ -179,20 +170,18 @@
             </div>
           </div>
         </div>
-        <div class="content-stretch flex items-center justify-between pb-[16px] pl-[16px] pr-[16.01px] relative w-full responsive-wrap-mobile">
-          <div class="content-stretch flex flex-col items-start pb-[2.5px] relative">
-            <div class="content-stretch flex flex-col items-start mb-[-0.5px] relative shrink-0 w-full">
-              <div class="[word-break:break-word] flex flex-col font-['Liberation_Serif:Regular'] justify-center leading-[0] not-italic relative shrink-0 text-[#717975] text-[11px] uppercase">
-                <p class="leading-[16.5px]">${escapeHtml(curso.subtituloPrecio)}</p>
-              </div>
+        <div class="content-stretch flex items-center justify-between gap-[10px] pb-[16px] pt-[10px] px-[16px] relative w-full" style="border-top:1px solid rgba(23,59,50,0.06);">
+          <div class="content-stretch flex flex-col items-start relative min-w-0">
+            <div class="font-['Plus_Jakarta_Sans:Bold'] font-bold text-[#717975] text-[10.5px] tracking-[0.5px] uppercase whitespace-nowrap">
+              <p class="leading-[14px]">${escapeHtml(curso.subtituloPrecio)}</p>
             </div>
-            <div class="[word-break:break-word] flex flex-col font-['Liberation_Serif:Bold'] justify-center leading-[0] not-italic relative shrink-0 text-[#00251d] text-[28px] tracking-[-0.56px] whitespace-nowrap">
+            <div class="font-['Bricolage_Grotesque:Bold'] font-bold text-[#00251d] text-[24px] tracking-[-0.4px] whitespace-nowrap">
               <p class="leading-[28px]">${escapeHtml(curso.precioTexto)}</p>
             </div>
           </div>
           <a href="${detailHref}" data-curso-link="${escapeHtml(curso.id)}" class="bg-[#173b32] content-stretch cursor-pointer drop-shadow-[0px_1px_1px_rgba(0,0,0,0.05)] flex flex-col items-center justify-center px-[16px] py-[10px] relative rounded-[9999px] shrink-0" data-name="Button" data-wired="true" data-interactive="true">
-            <div class="[word-break:break-word] flex flex-col font-['Liberation_Serif:Bold'] justify-center leading-[0] not-italic relative shrink-0 text-[13px] text-center text-white tracking-[0.26px] whitespace-nowrap">
-              <p class="leading-[16.9px]">Ver Detalle</p>
+            <div class="font-['Plus_Jakarta_Sans:Bold'] font-bold text-[13px] text-center text-white tracking-[0.2px] whitespace-nowrap">
+              <p class="leading-[16px]">Ver Detalle</p>
             </div>
           </a>
         </div>
