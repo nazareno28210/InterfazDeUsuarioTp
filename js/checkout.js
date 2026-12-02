@@ -37,6 +37,44 @@
     if (p && text !== undefined && text !== null) p.textContent = text;
   }
 
+  // Renderiza un wizard 100% idéntico y responsive en Paso 1, Paso 2 y Paso 3
+  function renderUnifiedWizard(activeStep) {
+    const stepperHost = document.querySelector('.checkout-stepper-modern');
+    if (!stepperHost) return;
+
+    const steps = [
+      { num: 1, title: 'Datos del Alumno', href: 'checkout-paso-1.html' },
+      { num: 2, title: 'Medio de Pago', href: 'checkout-paso-2.html' },
+      { num: 3, title: 'Revisión y Confirmación', href: 'checkout-paso-3.html' }
+    ];
+
+    const parts = [];
+    steps.forEach((s, idx) => {
+      const status = s.num < activeStep ? 'is-done' : s.num === activeStep ? 'is-active' : 'is-pending';
+      const subText = s.num < activeStep ? 'Completado · Editar' : s.num === activeStep ? `Paso ${s.num} de 3` : 'Pendiente';
+      const iconContent = s.num < activeStep ? '✓' : String(s.num);
+      const tag = s.num < activeStep ? 'a' : 'div';
+      const hrefAttr = s.num < activeStep ? `href="${s.href}"` : '';
+      const clickClass = s.num < activeStep ? 'is-clickable' : '';
+
+      parts.push(`
+        <${tag} ${hrefAttr} class="unified-wizard-step ${status} ${clickClass}">
+          <div class="unified-wizard-circle">${iconContent}</div>
+          <div class="unified-wizard-meta">
+            <span class="unified-wizard-sub">${subText}</span>
+            <span class="unified-wizard-title">${s.title}</span>
+          </div>
+        </${tag}>`);
+
+      if (idx < steps.length - 1) {
+        const lineDone = s.num < activeStep ? 'is-done' : '';
+        parts.push(`<div class="unified-wizard-line ${lineDone}" aria-hidden="true"></div>`);
+      }
+    });
+
+    stepperHost.innerHTML = `<nav class="unified-wizard" aria-label="Progreso de inscripción"><div class="unified-wizard-track">${parts.join('')}</div></nav>`;
+  }
+
   // Helper: reemplaza un contenedor de Figma [data-name="Input"] por un <input> real vacío
   function mountRealInput(nodeId, opts) {
     const box = document.querySelector(`[data-node-id="${nodeId}"]`);
@@ -707,6 +745,14 @@
           }
 
           const planCuotas = cuotasSelect?.value || `3 cuotas fijas de ${formatARS(Math.round(currentTotal / 3))} ARS`;
+          const cuotasIdx = cuotasSelect ? cuotasSelect.selectedIndex : 0;
+          const cuotasCount = cuotasIdx === 1 ? 1 : cuotasIdx === 2 ? 6 : 3;
+          const cuotaAmount = cuotasCount === 1
+            ? currentTotal
+            : cuotasCount === 6
+              ? Math.round((currentTotal * 1.08) / 6)
+              : Math.round(currentTotal / 3);
+
           saveState({
             paymentMethod: 'tarjeta',
             cardNumber: digits,
@@ -714,7 +760,9 @@
             cardBrand: detectCardBrand(digits),
             cardHolder: holder,
             cardExpiry: expiry,
-            planCuotas
+            planCuotas,
+            cuotasCount,
+            cuotaAmount
           });
         } else if (selectedMethod === 'mercadopago') {
           if (!mpVerified) {
@@ -762,7 +810,8 @@
   function initPaso3(curso) {
     const saved = getState();
     const total = saved.totalFinal !== undefined ? saved.totalFinal : curso.precio;
-    const cuota3 = Math.round(total / 3);
+    const cuotasCount = saved.cuotasCount || 3;
+    const cuotaAmount = saved.cuotaAmount || Math.round(total / 3);
 
     if (saved.nombre) setNodeText('39:9625', saved.nombre);
     if (saved.dni) setNodeText('39:9629', `DNI ${Number(saved.dni).toLocaleString('es-AR')}`);
@@ -770,17 +819,42 @@
 
     if (saved.paymentMethod === 'mercadopago') {
       setNodeText('39:9670', 'Mercado Pago · Dinero en cuenta / QR');
-      setNodeText('39:9672', 'ACREDITACIÓN AL INSTANTE');
+      setNodeText('39:9672', 'PAGO ACREDITADO AL INSTANTE');
+      setNodeText('39:9675', 'PAGO ACREDITADO');
+      setNodeText('39:9677', 'Pago único acreditado');
+      setNodeText('39:9679', total > 0 ? `${formatARS(total)} ARS ` : 'Gratuito ');
+      setNodeText('39:9680', 'total');
+      setNodeText('39:9727', 'Finalizar Inscripción (Pago Acreditado)');
     } else if (saved.paymentMethod === 'transferencia') {
       setNodeText('39:9670', 'Transferencia Bancaria (Alias CAPACITADOS.TDF)');
       setNodeText('39:9672', `COMPROBANTE N° ${saved.transferRef || 'REGISTRADO'}`);
-    } else if (saved.cardLast4) {
-      setNodeText('39:9670', `${saved.cardBrand || 'Tarjeta de Crédito'} terminada en •••• ${saved.cardLast4}`);
-      if (saved.cardHolder) setNodeText('39:9672', saved.cardHolder);
+      setNodeText('39:9675', 'TRANSFERENCIA REGISTRADA');
+      setNodeText('39:9677', 'Pago único por transferencia');
+      setNodeText('39:9679', total > 0 ? `${formatARS(total)} ARS ` : 'Gratuito ');
+      setNodeText('39:9680', 'total');
+      setNodeText('39:9727', 'Confirmar Inscripción y Validar Transferencia');
+    } else {
+      if (saved.cardLast4) {
+        setNodeText('39:9670', `${saved.cardBrand || 'Tarjeta de Crédito'} terminada en •••• ${saved.cardLast4}`);
+        if (saved.cardHolder) setNodeText('39:9672', saved.cardHolder);
+      }
+      setNodeText('39:9675', 'FINANCIACIÓN ELEGIDA EN PASO 2');
+      if (total === 0) {
+        setNodeText('39:9677', 'Sin arancel');
+        setNodeText('39:9679', 'Gratuito ');
+        setNodeText('39:9680', '');
+      } else if (cuotasCount === 1) {
+        setNodeText('39:9677', '1 pago contado de');
+        setNodeText('39:9679', `${formatARS(total)} ARS `);
+        setNodeText('39:9680', 'sin interés');
+      } else {
+        setNodeText('39:9677', `${cuotasCount} cuotas fijas de`);
+        setNodeText('39:9679', `${formatARS(cuotaAmount)} ARS `);
+        setNodeText('39:9680', '/ mes');
+      }
+      setNodeText('39:9727', total > 0 ? `Confirmar Inscripción y Pagar ${formatARS(total)} ARS` : 'Confirmar Inscripción Gratuita');
     }
 
-    setNodeText('39:9679', total > 0 ? (saved.paymentMethod === 'tarjeta' ? `${formatARS(cuota3)} ARS ` : `${formatARS(total)} ARS `) : 'Gratuito ');
-    setNodeText('39:9727', total > 0 ? `Confirmar Inscripción y Pagar ${formatARS(total)} ARS` : 'Confirmar Inscripción Gratuita');
     setNodeText('39:9780', total > 0 ? `${formatARS(total)} ARS` : 'Gratuito');
     setNodeText('39:9800', total > 0 ? `${formatARS(total)} ` : 'Gratuito');
     setNodeText('59:10809', total > 0 ? `${formatARS(total)} ARS` : 'Gratuito');
@@ -979,10 +1053,18 @@
       return;
     }
     const curso = await resolveSelectedCourse();
-    if (page === 'checkout-paso-1.html') initPaso1(curso);
-    else if (page === 'checkout-paso-2.html') initPaso2(curso);
-    else if (page === 'checkout-paso-3.html') initPaso3(curso);
-    else if (page === 'confirmacion.html') initConfirmacion(curso);
+    if (page === 'checkout-paso-1.html') {
+      renderUnifiedWizard(1);
+      initPaso1(curso);
+    } else if (page === 'checkout-paso-2.html') {
+      renderUnifiedWizard(2);
+      initPaso2(curso);
+    } else if (page === 'checkout-paso-3.html') {
+      renderUnifiedWizard(3);
+      initPaso3(curso);
+    } else if (page === 'confirmacion.html') {
+      initConfirmacion(curso);
+    }
   }
 
   if (document.readyState === 'loading') {

@@ -958,3 +958,142 @@ select.real-select--field:hover {
   background: #173b32;
   color: #ffffff;
 }
+
+/* ==========================================================================
+   Unified Checkout Wizard Stepper (Pasos 1, 2 y 3)
+   ========================================================================== */
+.unified-wizard {
+  width: 100%;
+  background: #ffffff;
+  border: 1px solid rgba(23, 59, 50, 0.08);
+  border-radius: 24px;
+  padding: 18px 24px;
+  box-shadow: 0 2px 10px -2px rgba(23, 59, 50, 0.05);
+  font-family: 'Plus Jakarta Sans', sans-serif;
+}
+
+.unified-wizard-track {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+}
+
+.unified-wizard-step {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  text-decoration: none;
+  color: inherit;
+  min-width: 0;
+  flex-shrink: 0;
+}
+
+.unified-wizard-step.is-clickable {
+  cursor: pointer;
+}
+
+.unified-wizard-step.is-clickable:hover .unified-wizard-title {
+  color: #173b32;
+  text-decoration: underline;
+}
+
+.unified-wizard-circle {
+  width: 38px;
+  height: 38px;
+  border-radius: 9999px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 800;
+  font-size: 15px;
+  flex-shrink: 0;
+  transition: all 0.2s ease;
+}
+
+.unified-wizard-step.is-done .unified-wizard-circle {
+  background: #173b32;
+  color: #ffffff;
+}
+
+.unified-wizard-step.is-active .unified-wizard-circle {
+  background: #00251d;
+  color: #ffffff;
+  box-shadow: 0 0 0 4px #d9e6dc;
+}
+
+.unified-wizard-step.is-pending .unified-wizard-circle {
+  background: #e5f0eb;
+  color: #556159;
+}
+
+.unified-wizard-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.unified-wizard-sub {
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+  line-height: 1.2;
+}
+
+.unified-wizard-step.is-done .unified-wizard-sub { color: #42655b; }
+.unified-wizard-step.is-active .unified-wizard-sub { color: #d29049; }
+.unified-wizard-step.is-pending .unified-wizard-sub { color: #717975; }
+
+.unified-wizard-title {
+  font-family: 'Bricolage Grotesque', 'Plus Jakarta Sans', sans-serif;
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+
+.unified-wizard-step.is-done .unified-wizard-title,
+.unified-wizard-step.is-active .unified-wizard-title { color: #00251d; }
+.unified-wizard-step.is-pending .unified-wizard-title { color: #717975; }
+
+.unified-wizard-line {
+  flex: 1 1 auto;
+  height: 3px;
+  border-radius: 9999px;
+  background: #dae5e0;
+  min-width: 24px;
+}
+
+.unified-wizard-line.is-done {
+  background: #173b32;
+}
+
+@media (max-width: 760px) {
+  .unified-wizard {
+    padding: 14px 16px;
+  }
+  .unified-wizard-step {
+    flex-direction: column;
+    gap: 6px;
+    text-align: center;
+    flex: 1 1 0;
+  }
+  .unified-wizard-circle {
+    width: 32px;
+    height: 32px;
+    font-size: 13px;
+  }
+  .unified-wizard-sub {
+    display: none;
+  }
+  .unified-wizard-title {
+    font-size: 12px;
+    white-space: normal;
+  }
+  .unified-wizard-line {
+    min-width: 12px;
+    margin-bottom: 18px;
+  }
+}
