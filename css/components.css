@@ -634,7 +634,9 @@ select.real-select--field:hover {
 }
 
 /* Barra inferior de navegación rápida del prototipo */
-.proto-dock {
+.proto-dock,
+[data-name*="Guardar curso"],
+[data-bookmark-id] {
   display: none !important;
 }
 

@@ -110,11 +110,6 @@
                 </div>
               </div>
             </div>
-            <button type="button" class="absolute bg-[rgba(241,252,247,0.9)] content-stretch flex items-center justify-center right-[12.01px] rounded-[9999px] shadow-[0px_1px_2px_0px_rgba(0,0,0,0.05)] size-[32px] top-[12px] ${isSaved ? 'bookmark-saved' : ''}" data-name="Button - Guardar curso" data-bookmark-id="${escapeHtml(curso.id)}" title="Guardar curso" aria-label="Guardar curso">
-              <div class="h-[13.5px] relative shrink-0 w-[10.5px]">
-                <img alt="" class="absolute block inset-0 max-w-none size-full" src="${assetPrefix}assets/461fea0f-aace-47fb-85f5-34ab80ebbb62.svg">
-              </div>
-            </button>
           </div>
           <div class="content-stretch flex flex-col gap-[4px] items-start pb-[16px] pt-[15px] px-[16px] relative w-full z-[1]">
             <div class="content-stretch flex flex-col items-start relative shrink-0 w-full">
