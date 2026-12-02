@@ -592,6 +592,24 @@
         const acadGrid = document.querySelector('[data-node-id="32:7149"]');
         renderAcademiasGrid(academias, acadGrid);
         document.dispatchEvent(new CustomEvent('capacitados:academiasLoaded', { detail: { academias } }));
+      } else if (currentPage === 'academia-mirgor.html') {
+        const cursos = await loadCursos();
+        const mirgorCursos = cursos.filter(
+          (c) => c.academiaId === 'fundacion-mirgor' || (c.institucion || '').toLowerCase().includes('mirgor')
+        );
+        const mirgorGrid = document.querySelector('[data-node-id="39:7808"]');
+        if (mirgorGrid && mirgorCursos.length) {
+          mirgorGrid.classList.remove('grid-cols-[repeat(2,minmax(0,1fr))]');
+          mirgorGrid.classList.add('grid-cols-[repeat(2,minmax(0,1fr))]');
+          renderCursosGrid(mirgorCursos, mirgorGrid);
+          // Re-index 2-column grid positions cleanly
+          Array.from(mirgorGrid.children).forEach((card, idx) => {
+            card.classList.remove('col-1', 'col-2', 'col-3', 'row-1', 'row-2', 'row-3');
+            card.classList.add(`col-${(idx % 2) + 1}`, `row-${Math.floor(idx / 2) + 1}`);
+          });
+          const countPillP = document.querySelector('[data-node-id="39:7798"] p');
+          if (countPillP) countPillP.textContent = `Todos los cursos (${mirgorCursos.length})`;
+        }
       } else if (currentPage === 'detalle-curso.html') {
         const cursos = await loadCursos();
         const params = new URLSearchParams(window.location.search);

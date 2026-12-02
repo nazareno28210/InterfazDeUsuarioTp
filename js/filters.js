@@ -676,6 +676,13 @@
         const txt = normalizeText(cleanText(card));
         const rule = cardSlugRules.find((r) => txt.includes(r.match));
         const href = rule ? `pages/explorar-cursos.html?filtro=${rule.slug}` : 'pages/explorar-cursos.html';
+        if (rule) {
+          const count = allCursos.filter((c) => c.rubro === rule.rubro).length;
+          const countP = Array.from(card.querySelectorAll('p')).find((p) => /\+?\d+\s*cursos/i.test(p.textContent || ''));
+          if (countP) {
+            countP.textContent = count > 0 ? `${count} ${count === 1 ? 'curso activo' : 'cursos activos'}` : 'Próxima apertura';
+          }
+        }
         card.setAttribute('data-wired', 'true');
         card.setAttribute('data-interactive', 'true');
         card.style.cursor = 'pointer';

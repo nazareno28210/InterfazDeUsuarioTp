@@ -153,6 +153,7 @@ document.addEventListener('DOMContentLoaded', () => {
       txt.startsWith('Buscar Cursos') ||
       txt.startsWith('Explorar') && txt.length <= 16 ||
       txt.includes('Ver todas las 18 áreas') ||
+      txt.includes('Ver catálogo completo') ||
       txt.includes('Volver al Explorador de Cursos')
     ) {
       route = 'explorar-cursos.html';
