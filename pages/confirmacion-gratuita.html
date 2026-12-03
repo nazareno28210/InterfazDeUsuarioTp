@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>¡Inscripción Confirmada! — capacitados.ar</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../css/main.css">
+</head>
+<body data-page="confirmacion-gratuita.html">
+  <div class="proto-stage">
+    <div class="page-shell bg-[#f1fcf7] relative w-full" style="min-height:100vh;display:flex;flex-direction:column;">
+      <header class="backdrop-blur-[24px] bg-[rgba(241,252,247,0.9)] shadow-[0px_1px_8px_0px_rgba(23,59,50,0.04)] site-header">
+        <div class="max-w-[1024px] mx-auto w-full px-[24px] py-[14px] flex items-center justify-between gap-[16px]">
+          <a href="../index.html" data-wired="true" class="flex items-center gap-[12px]" style="text-decoration:none;">
+            <div class="rounded-[9px] shrink-0 size-[36px] flex items-center justify-center overflow-hidden">
+              <img src="../images/logo.png" alt="capacitados.ar logo" class="size-full object-contain">
+            </div>
+            <div class="flex flex-col">
+              <span style="font-family:'Bricolage Grotesque',sans-serif;font-size:20px;font-weight:700;color:#173b32;line-height:1;">capacitados<span style="color:#ffb86e;font-weight:400;">.ar</span></span>
+              <span style="font-family:'Plus Jakarta Sans',sans-serif;font-size:10px;font-weight:700;letter-spacing:0.55px;color:#414845;text-transform:uppercase;margin-top:2px;">POTENCIÁ TU TALENTO</span>
+            </div>
+          </a>
+          <a href="explorar-cursos.html" data-wired="true" style="color:#414845;font-family:'Plus Jakarta Sans',sans-serif;font-size:13px;font-weight:700;text-decoration:none;">
+            Explorar más cursos →
+          </a>
+        </div>
+      </header>
+
+      <main class="flex-1 w-full max-w-[1024px] mx-auto px-[24px] py-[32px]" style="box-sizing:border-box;display:flex;flex-direction:column;gap:24px;">
+        <!-- Wizard de 2 pasos completado -->
+        <nav class="unified-wizard" aria-label="Inscripción completada">
+          <div class="unified-wizard-track">
+            <div class="unified-wizard-step is-done">
+              <div class="unified-wizard-circle">✓</div>
+              <div class="unified-wizard-meta">
+                <span class="unified-wizard-sub">Completado</span>
+                <span class="unified-wizard-title">Datos del Alumno</span>
+              </div>
+            </div>
+            <div class="unified-wizard-line is-done" aria-hidden="true"></div>
+            <div class="unified-wizard-step is-done">
+              <div class="unified-wizard-circle">✓</div>
+              <div class="unified-wizard-meta">
+                <span class="unified-wizard-sub">Confirmado</span>
+                <span class="unified-wizard-title">Vacante Reservada</span>
+              </div>
+            </div>
+          </div>
+        </nav>
+
+        <!-- Hero de Confirmación -->
+        <section class="bg-white rounded-[28px] p-[28px] shadow-[0px_4px_16px_rgba(23,59,50,0.06)]" style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:24px;">
+          <div style="flex:1 1 360px;">
+            <span style="display:inline-flex;align-items:center;gap:8px;background:#d9e6dc;color:#00251d;font-family:'Plus Jakarta Sans',sans-serif;font-size:12px;font-weight:700;padding:5px 12px;border-radius:9999px;margin-bottom:12px;">
+              <span style="width:8px;height:8px;border-radius:9999px;background:#173b32;display:inline-block;"></span>
+              Inscripción Gratuita Confirmada
+            </span>
+            <h1 id="free-conf-headline" style="font-family:'Bricolage Grotesque',sans-serif;font-size:32px;font-weight:700;color:#00251d;line-height:1.2;margin:0 0 8px 0;">¡Felicitaciones! Tu vacante está confirmada.</h1>
+            <p id="free-conf-email-msg" style="font-family:'Plus Jakarta Sans',sans-serif;font-size:15px;color:#414845;line-height:1.5;margin:0;">
+              A <strong>tu correo registrado</strong> llegará toda la información para proseguir con la cursada: horarios, accesos, constancia y próximos pasos. No necesitás realizar ningún pago.
+            </p>
+          </div>
+
+          <div style="background:#e5f0eb;border-radius:22px;padding:16px 20px;display:flex;align-items:center;gap:14px;flex:0 0 auto;">
+            <img src="../assets/e7518fa3-2cca-4d57-9798-af35c3362167.svg" alt="Código QR de inscripción" style="width:68px;height:68px;background:#ffffff;padding:6px;border-radius:10px;">
+            <div>
+              <div style="font-family:'Plus Jakarta Sans',sans-serif;font-size:10.5px;font-weight:700;color:#556159;text-transform:uppercase;letter-spacing:0.5px;">Código de Inscripción</div>
+              <div id="free-conf-code" style="font-family:'Bricolage Grotesque',sans-serif;font-size:18px;font-weight:800;color:#00251d;margin:2px 0;">TDF-2027-8421</div>
+              <span style="display:inline-block;background:#173b32;color:#ffffff;font-family:'Plus Jakarta Sans',sans-serif;font-size:10.5px;font-weight:700;padding:2px 8px;border-radius:9999px;">ACTIVA · BECA 100%</span>
+            </div>
+          </div>
+        </section>
+
+        <!-- Detalles del curso y acciones -->
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:24px;align-items:start;">
+          <section class="bg-white rounded-[28px] p-[24px] shadow-[0px_2px_10px_rgba(23,59,50,0.05)]" style="display:flex;flex-direction:column;gap:14px;">
+            <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;">
+              <span id="free-conf-modalidad" style="background:#00251d;color:#ffffff;font-family:'Plus Jakarta Sans',sans-serif;font-size:11px;font-weight:700;padding:4px 10px;border-radius:9999px;text-transform:uppercase;">PRESENCIAL</span>
+              <span id="free-conf-duracion" style="background:#d9e6dc;color:#00251d;font-family:'Plus Jakarta Sans',sans-serif;font-size:11px;font-weight:700;padding:4px 10px;border-radius:9999px;">—</span>
+            </div>
+            <h2 id="free-conf-titulo" style="font-family:'Bricolage Grotesque',sans-serif;font-size:24px;font-weight:700;color:#00251d;line-height:1.25;margin:0;">—</h2>
+            <p id="free-conf-desc" style="font-family:'Plus Jakarta Sans',sans-serif;font-size:14px;color:#414845;line-height:1.5;margin:0;">—</p>
+
+            <div style="background:#ebf6f1;border-radius:18px;padding:16px;display:flex;flex-direction:column;gap:8px;font-family:'Plus Jakarta Sans',sans-serif;font-size:13.5px;color:#141e1b;">
+              <div><strong>Academia responsable:</strong> <span id="free-conf-academia">—</span></div>
+              <div><strong>Titular inscripto:</strong> <span id="free-conf-alumno">—</span></div>
+              <div><strong>Sede:</strong> <span id="free-conf-sede">—</span></div>
+              <div><strong>Horarios:</strong> <span id="free-conf-horario">—</span></div>
+              <div><strong>Costo:</strong> <span style="color:#173b32;font-weight:700;">Gratuito (100% becado)</span></div>
+            </div>
+          </section>
+
+          <section class="bg-white rounded-[28px] p-[24px] shadow-[0px_2px_10px_rgba(23,59,50,0.05)]" style="display:flex;flex-direction:column;gap:12px;">
+            <h3 style="font-family:'Bricolage Grotesque',sans-serif;font-size:20px;font-weight:700;color:#00251d;margin:0 0 4px 0;">Próximos Pasos</h3>
+            <p style="font-family:'Plus Jakarta Sans',sans-serif;font-size:13.5px;color:#414845;line-height:1.5;margin:0 0 8px 0;">
+              Descargá tu constancia de vacante o volvé al catálogo para explorar otras capacitaciones en Tierra del Fuego.
+            </p>
+            <button type="button" id="free-download-constancia" style="width:100%;background:#173b32;color:#ffffff;border:none;border-radius:9999px;padding:14px 20px;font-family:'Plus Jakarta Sans',sans-serif;font-size:14.5px;font-weight:700;cursor:pointer;">
+              Descargar Constancia de Inscripción (PDF)
+            </button>
+            <a href="explorar-cursos.html" data-wired="true" style="display:block;text-align:center;background:#e5f0eb;color:#00251d;border-radius:9999px;padding:13px 20px;font-family:'Plus Jakarta Sans',sans-serif;font-size:14px;font-weight:700;text-decoration:none;">
+              Volver al Explorador de Cursos
+            </a>
+          </section>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <script src="../data/fallback-data.js"></script>
+  <script src="../js/checkout.js"></script>
+  <script src="../app.js"></script>
+</body>
+</html>

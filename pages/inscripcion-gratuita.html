@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Inscripción Gratuita — capacitados.ar</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../css/main.css">
+</head>
+<body data-page="inscripcion-gratuita.html">
+  <div class="proto-stage">
+    <div class="page-shell bg-[#f1fcf7] relative w-full" style="min-height:100vh;display:flex;flex-direction:column;">
+      <header class="backdrop-blur-[24px] bg-[rgba(241,252,247,0.9)] shadow-[0px_1px_8px_0px_rgba(23,59,50,0.04)] site-header">
+        <div class="max-w-[1152px] mx-auto w-full px-[24px] py-[14px] flex items-center justify-between gap-[16px]">
+          <a href="../index.html" data-wired="true" class="flex items-center gap-[12px]" style="text-decoration:none;">
+            <div class="rounded-[9px] shrink-0 size-[36px] flex items-center justify-center overflow-hidden">
+              <img src="../images/logo.png" alt="capacitados.ar logo" class="size-full object-contain">
+            </div>
+            <div class="flex flex-col">
+              <span style="font-family:'Bricolage Grotesque',sans-serif;font-size:20px;font-weight:700;color:#173b32;line-height:1;">capacitados<span style="color:#ffb86e;font-weight:400;">.ar</span></span>
+              <span style="font-family:'Plus Jakarta Sans',sans-serif;font-size:10px;font-weight:700;letter-spacing:0.55px;color:#414845;text-transform:uppercase;margin-top:2px;">POTENCIÁ TU TALENTO</span>
+            </div>
+          </a>
+          <a id="free-back-to-course" href="detalle-curso.html" data-wired="true" class="flex items-center gap-[8px] px-[14px] py-[8px] rounded-[9999px]" style="color:#414845;font-family:'Plus Jakarta Sans',sans-serif;font-size:13px;font-weight:700;text-decoration:none;">
+            <span>← Volver al Curso</span>
+          </a>
+        </div>
+      </header>
+
+      <main class="flex-1 w-full max-w-[1152px] mx-auto px-[24px] py-[32px]" style="box-sizing:border-box;">
+        <!-- Wizard simplificado de 2 pasos -->
+        <nav class="unified-wizard" aria-label="Progreso de inscripción gratuita" style="margin-bottom:28px;">
+          <div class="unified-wizard-track">
+            <div class="unified-wizard-step is-active">
+              <div class="unified-wizard-circle">1</div>
+              <div class="unified-wizard-meta">
+                <span class="unified-wizard-sub">Paso 1 de 2</span>
+                <span class="unified-wizard-title">Datos del Alumno</span>
+              </div>
+            </div>
+            <div class="unified-wizard-line" aria-hidden="true"></div>
+            <div class="unified-wizard-step is-pending">
+              <div class="unified-wizard-circle">2</div>
+              <div class="unified-wizard-meta">
+                <span class="unified-wizard-sub">Paso 2 de 2</span>
+                <span class="unified-wizard-title">Confirmación</span>
+              </div>
+            </div>
+          </div>
+        </nav>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-[28px] items-start" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:28px;align-items:start;">
+          <!-- Columna Izquierda: Formulario de datos del alumno -->
+          <section class="bg-white rounded-[28px] p-[28px] shadow-[0px_2px_10px_rgba(23,59,50,0.05)]" style="grid-column:span 1;">
+            <span style="display:inline-block;background:#d9e6dc;color:#173b32;font-size:11px;font-weight:700;padding:4px 12px;border-radius:9999px;letter-spacing:0.5px;text-transform:uppercase;margin-bottom:10px;">INSCRIPCIÓN GRATUITA</span>
+            <h1 style="font-family:'Bricolage Grotesque',sans-serif;font-size:28px;font-weight:700;color:#00251d;line-height:1.2;margin:0 0 8px 0;">Completá tus datos para reservar tu vacante</h1>
+            <p style="font-family:'Plus Jakarta Sans',sans-serif;font-size:14.5px;color:#414845;line-height:1.5;margin:0 0 24px 0;">
+              Esta capacitación es 100% gratuita. Solo necesitamos tus datos básicos para confirmar tu cupo y enviarte la constancia por correo.
+            </p>
+
+            <form id="free-enroll-form" novalidate style="display:flex;flex-direction:column;gap:16px;">
+              <div>
+                <label for="free-nombre" style="display:block;font-family:'Plus Jakarta Sans',sans-serif;font-size:13px;font-weight:700;color:#141e1b;margin-bottom:6px;">Nombre y Apellido *</label>
+                <div class="free-input-box" style="background:#f5faf7;border:1px solid rgba(23,59,50,0.18);border-radius:16px;padding:12px 16px;">
+                  <input id="free-nombre" type="text" autocomplete="name" placeholder="Ej: Lucía Fernández" style="width:100%;border:none;outline:none;background:transparent;font-family:'Plus Jakarta Sans',sans-serif;font-size:15px;color:#141e1b;">
+                </div>
+              </div>
+
+              <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:14px;">
+                <div>
+                  <label for="free-dni" style="display:block;font-family:'Plus Jakarta Sans',sans-serif;font-size:13px;font-weight:700;color:#141e1b;margin-bottom:6px;">DNI (solo números) *</label>
+                  <div class="free-input-box" style="background:#f5faf7;border:1px solid rgba(23,59,50,0.18);border-radius:16px;padding:12px 16px;">
+                    <input id="free-dni" type="text" inputmode="numeric" maxlength="8" placeholder="Ej: 38412980" style="width:100%;border:none;outline:none;background:transparent;font-family:'Plus Jakarta Sans',sans-serif;font-size:15px;color:#141e1b;">
+                  </div>
+                </div>
+                <div>
+                  <label for="free-telefono" style="display:block;font-family:'Plus Jakarta Sans',sans-serif;font-size:13px;font-weight:700;color:#141e1b;margin-bottom:6px;">Teléfono / WhatsApp</label>
+                  <div class="free-input-box" style="background:#f5faf7;border:1px solid rgba(23,59,50,0.18);border-radius:16px;padding:12px 16px;">
+                    <input id="free-telefono" type="tel" inputmode="numeric" maxlength="15" placeholder="Ej: 2964614820" style="width:100%;border:none;outline:none;background:transparent;font-family:'Plus Jakarta Sans',sans-serif;font-size:15px;color:#141e1b;">
+                  </div>
+                </div>
+              </div>
+
+              <div>
+                <label for="free-email" style="display:block;font-family:'Plus Jakarta Sans',sans-serif;font-size:13px;font-weight:700;color:#141e1b;margin-bottom:6px;">Correo electrónico *</label>
+                <div class="free-input-box" style="background:#f5faf7;border:1px solid rgba(23,59,50,0.18);border-radius:16px;padding:12px 16px;">
+                  <input id="free-email" type="email" autocomplete="email" placeholder="nombre@correo.com" style="width:100%;border:none;outline:none;background:transparent;font-family:'Plus Jakarta Sans',sans-serif;font-size:15px;color:#141e1b;">
+                </div>
+              </div>
+
+              <label style="display:flex;align-items:flex-start;gap:10px;background:#ebf6f1;padding:14px 16px;border-radius:16px;cursor:pointer;font-family:'Plus Jakarta Sans',sans-serif;font-size:13px;color:#141e1b;line-height:1.45;">
+                <input id="free-terms" type="checkbox" style="margin-top:3px;accent-color:#173b32;width:16px;height:16px;flex-shrink:0;">
+                <span>Acepto los términos de inscripción de <strong>capacitados.ar</strong> y confirmo mi disponibilidad para cursar en el horario indicado.</span>
+              </label>
+
+              <p id="free-form-error" style="display:none;color:#ba1a1a;font-family:'Plus Jakarta Sans',sans-serif;font-size:13px;font-weight:600;margin:0;"></p>
+
+              <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;padding-top:8px;">
+                <a id="free-cancel-link" href="detalle-curso.html" data-wired="true" style="color:#556159;font-family:'Plus Jakarta Sans',sans-serif;font-size:13.5px;font-weight:700;text-decoration:none;padding:10px 8px;">
+                  Cancelar y volver al curso
+                </a>
+                <button type="submit" id="free-submit-btn" style="background:#173b32;color:#ffffff;border:none;border-radius:9999px;padding:14px 28px;font-family:'Plus Jakarta Sans',sans-serif;font-size:15px;font-weight:700;cursor:pointer;box-shadow:0 4px 12px rgba(23,59,50,0.2);">
+                  Confirmar Inscripción Gratuita →
+                </button>
+              </div>
+            </form>
+          </section>
+
+          <!-- Columna Derecha: Resumen del curso gratuito -->
+          <aside class="bg-white rounded-[28px] overflow-hidden shadow-[0px_4px_16px_rgba(23,59,50,0.06)]">
+            <div style="position:relative;height:180px;background:#e5f0eb;overflow:hidden;">
+              <img id="free-course-img" src="../assets/14a8126b-8b29-4422-b708-43be6e030e2c.png" alt="Curso seleccionado" style="width:100%;height:100%;object-fit:cover;display:block;">
+              <span id="free-course-modalidad" class="course-img-badge" style="position:absolute;top:12px;left:12px;padding:4px 12px;border-radius:9999px;font-family:'Plus Jakarta Sans',sans-serif;font-size:11px;font-weight:700;color:#173b32;text-transform:uppercase;">PRESENCIAL</span>
+            </div>
+            <div style="padding:22px;display:flex;flex-direction:column;gap:14px;">
+              <div>
+                <span id="free-course-rubro" style="display:block;font-family:'Plus Jakarta Sans',sans-serif;font-size:11px;font-weight:700;color:#d29049;letter-spacing:0.5px;text-transform:uppercase;margin-bottom:4px;">CAPACITACIÓN</span>
+                <h2 id="free-course-titulo" style="font-family:'Bricolage Grotesque',sans-serif;font-size:21px;font-weight:700;color:#00251d;line-height:1.25;margin:0 0 6px 0;">Cargando curso...</h2>
+                <p id="free-course-academia" style="font-family:'Plus Jakarta Sans',sans-serif;font-size:13.5px;color:#414845;margin:0;">Academia: —</p>
+              </div>
+
+              <div style="background:#ebf6f1;border-radius:18px;padding:14px 16px;display:flex;flex-direction:column;gap:8px;font-family:'Plus Jakarta Sans',sans-serif;font-size:13px;color:#141e1b;">
+                <div><strong>Duración:</strong> <span id="free-course-duracion">—</span></div>
+                <div><strong>Horario:</strong> <span id="free-course-horario">—</span></div>
+                <div><strong>Sede:</strong> <span id="free-course-sede">—</span></div>
+                <div><strong>Certificado:</strong> Digital con código QR</div>
+              </div>
+
+              <div style="background:#e5f0eb;border-radius:18px;padding:14px 16px;display:flex;align-items:center;justify-content:space-between;">
+                <span style="font-family:'Plus Jakarta Sans',sans-serif;font-size:14px;font-weight:700;color:#00251d;">Total:</span>
+                <span style="font-family:'Bricolage Grotesque',sans-serif;font-size:22px;font-weight:800;color:#173b32;">Gratuito ($ 0)</span>
+              </div>
+
+              <div>
+                <div style="display:flex;justify-content:space-between;font-family:'Plus Jakarta Sans',sans-serif;font-size:12px;margin-bottom:6px;">
+                  <span id="free-course-cupos" style="font-weight:700;color:#42655b;">Cupos disponibles</span>
+                  <span id="free-course-inscriptos" style="color:#556159;">—</span>
+                </div>
+                <div style="height:8px;background:#dae5e0;border-radius:9999px;overflow:hidden;">
+                  <div id="free-course-bar" style="height:100%;width:50%;background:#42655b;border-radius:9999px;"></div>
+                </div>
+              </div>
+            </div>
+          </aside>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <script src="../data/fallback-data.js"></script>
+  <script src="../js/checkout.js"></script>
+  <script src="../app.js"></script>
+</body>
+</html>

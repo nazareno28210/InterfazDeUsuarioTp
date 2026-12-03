@@ -170,7 +170,7 @@ document.addEventListener('DOMContentLoaded', () => {
       txt === 'Fundación Mirgor' ||
       txt === 'Fundación Mirgor (Río Grande, TDF)'
     ) {
-      route = 'academia-mirgor.html';
+      route = 'detalle-academia.html';
     } else if (
       txt === 'Ver Curso' ||
       txt === 'Ver Detalle' ||

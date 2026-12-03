@@ -38,14 +38,15 @@
   }
 
   // Renderiza un wizard 100% idéntico y responsive en Paso 1, Paso 2 y Paso 3
-  function renderUnifiedWizard(activeStep) {
+  function renderUnifiedWizard(activeStep, cursoId) {
     const stepperHost = document.querySelector('.checkout-stepper-modern');
     if (!stepperHost) return;
+    const qs = cursoId ? `?id=${encodeURIComponent(cursoId)}` : '';
 
     const steps = [
-      { num: 1, title: 'Datos del Alumno', href: 'checkout-paso-1.html' },
-      { num: 2, title: 'Medio de Pago', href: 'checkout-paso-2.html' },
-      { num: 3, title: 'Revisión y Confirmación', href: 'checkout-paso-3.html' }
+      { num: 1, title: 'Datos del Alumno', href: `checkout-paso-1.html${qs}` },
+      { num: 2, title: 'Medio de Pago', href: `checkout-paso-2.html${qs}` },
+      { num: 3, title: 'Revisión y Confirmación', href: `checkout-paso-3.html${qs}` }
     ];
 
     const parts = [];
@@ -186,26 +187,83 @@
     return 'Tarjeta de Crédito';
   }
 
+  function setNodeImage(nodeId, imgPath, altText) {
+    const img = document.querySelector(`[data-node-id="${nodeId}"] img`);
+    if (img && imgPath) {
+      img.src = `../${imgPath}`;
+      img.style.objectFit = 'cover';
+      img.style.width = '100%';
+      img.style.height = '100%';
+      img.style.left = '0';
+      img.style.top = '0';
+      if (altText) img.alt = altText;
+    }
+  }
+
+  function hydrateCancelModal(curso, priceText) {
+    setNodeText('59:10795', curso.titulo);
+    setNodeText('59:10799', `${curso.institucion} · ${curso.ciudad}, Tierra del Fuego`);
+    setNodeText('59:10809', priceText);
+  }
+
   async function resolveSelectedCourse() {
     const fallback = {
       id: 'procesos-industriales-mirgor',
       titulo: 'Introducción a Procesos Industriales y Manufactura Electrónica',
       institucion: 'Fundación Mirgor',
+      rubro: 'Industria & Manufactura',
+      ciudad: 'Río Grande',
+      modalidad: 'Presencial',
+      badgeModalidad: 'PRESENCIAL',
+      sede: 'Parque Industrial Río Grande (Planta Modelo)',
+      duracion: '6 semanas',
+      horario: '6 sem · Mar y Jue 18:00 a 20:30',
+      cohorte: 'Cohorte Marzo 2027 (Río Grande)',
+      inscriptos: 16,
+      cupoMax: 24,
       precio: 32000,
-      precioTexto: '$ 32.000'
+      precioTexto: '$ 32.000',
+      imagen: 'assets/14a8126b-8b29-4422-b708-43be6e030e2c.png',
+      descripcion: 'Formación intensiva con práctica real.'
     };
+
+    const params = new URLSearchParams(window.location.search);
+    const savedState = getState();
+    let storedId = null;
     try {
-      const params = new URLSearchParams(window.location.search);
-      const id = params.get('id') || localStorage.getItem('capacitados_selected_curso') || fallback.id;
+      storedId = localStorage.getItem('capacitados_selected_curso');
+    } catch {}
+    const id = params.get('id') || storedId || savedState.cursoId || fallback.id;
+
+    let cursos = null;
+    try {
       const res = await fetch('../data/cursos.json');
-      if (!res.ok) return fallback;
-      const cursos = await res.json();
-      const found = cursos.find((c) => c.id === id) || cursos[0] || fallback;
-      localStorage.setItem('capacitados_selected_curso', found.id);
-      return found;
-    } catch {
-      return fallback;
+      if (res.ok) cursos = await res.json();
+    } catch {}
+
+    if (!Array.isArray(cursos) && Array.isArray(window.__CAPACITADOS_FALLBACK__?.cursos)) {
+      cursos = window.__CAPACITADOS_FALLBACK__.cursos;
     }
+
+    const found = (Array.isArray(cursos) && (cursos.find((c) => c.id === id) || cursos[0])) || fallback;
+    try {
+      localStorage.setItem('capacitados_selected_curso', found.id);
+    } catch {}
+
+    // Si el usuario cambió de curso, reiniciar totales/cupones del curso anterior
+    if (savedState.cursoId && savedState.cursoId !== found.id) {
+      saveState({
+        cursoId: found.id,
+        cursoTitulo: found.titulo,
+        cursoInstitucion: found.institucion,
+        precioBase: found.precio,
+        discountPercent: 0,
+        couponCode: '',
+        totalFinal: found.precio
+      });
+    }
+
+    return found;
   }
 
   // ========================================================================
@@ -215,11 +273,31 @@
     const saved = getState();
     const basePrice = curso.precio;
     const cuota3 = Math.round(basePrice / 3);
+    const pct = Math.min(100, Math.max(8, Math.round(((curso.inscriptos || 16) / (curso.cupoMax || 24)) * 100)));
 
-    // Actualizar resumen lateral con el curso seleccionado
+    // Actualizar resumen lateral completo con el curso seleccionado del JSON
+    setNodeImage('39:9050', curso.imagen, curso.titulo);
+    setNodeText('39:9055', `${curso.modalidad} · ${curso.ciudad}`);
+    setNodeText('39:9058', `${curso.ciudad}, TDF`);
+    setNodeText('39:9064', (curso.rubro || '').toUpperCase());
+    setNodeText('39:9068', curso.titulo);
+    const acadP = document.querySelector('[data-node-id="39:9073"] p');
+    if (acadP) {
+      acadP.innerHTML = `<span class="leading-[20.3px]">Academia: </span><span class="[word-break:break-word] font-['Liberation_Serif:Bold'] leading-[20.3px] not-italic">${curso.institucion}</span>`;
+    }
+    setNodeText('39:9081', `${curso.duracion} (${curso.horario || curso.modalidad})`);
+    setNodeText('39:9086', curso.sede);
+    setNodeText('39:9096', 'Certificado digital emitido por la institución con código QR');
     setNodeText('39:9102', basePrice > 0 ? `${formatARS(basePrice)} ARS` : 'Gratuito');
     setNodeText('39:9120', basePrice > 0 ? formatARS(basePrice) : 'Gratuito');
-    setNodeText('59:10809', basePrice > 0 ? `${formatARS(basePrice)} ARS` : 'Gratuito');
+    const cuotaP = document.querySelector('[data-node-id="39:9127"] p');
+    if (cuotaP) {
+      cuotaP.textContent = basePrice > 0 ? `o 3 cuotas fijas de ${formatARS(cuota3)} ARS con Mercado Pago` : 'Sin cargo · 100% becado';
+    }
+    setNodeText('39:9133', `${curso.inscriptos || 16}/${curso.cupoMax || 24} inscriptos (${pct}%)`);
+    const barEl = document.querySelector('[data-node-id="39:9135"]');
+    if (barEl) barEl.style.right = `${100 - pct}%`;
+    hydrateCancelModal(curso, basePrice > 0 ? `${formatARS(basePrice)} ARS` : 'Gratuito');
 
     const nombreInput = mountRealInput('39:8931', {
       id: 'checkout-nombre',
@@ -340,7 +418,7 @@
           cuota3
         });
 
-        window.location.href = 'checkout-paso-2.html';
+        window.location.href = `checkout-paso-2.html?id=${encodeURIComponent(curso.id)}`;
       });
     });
   }
@@ -351,8 +429,18 @@
   function initPaso2(curso) {
     const saved = getState();
     const basePrice = curso.precio;
-    let discountPercent = saved.discountPercent || 0;
-    let couponCode = saved.couponCode || '';
+    let discountPercent = saved.cursoId === curso.id ? (saved.discountPercent || 0) : 0;
+    let couponCode = saved.cursoId === curso.id ? (saved.couponCode || '') : '';
+
+    // Hidratar tarjeta resumen lateral con el curso seleccionado
+    setNodeImage('39:9449', curso.imagen, curso.titulo);
+    setNodeText('39:9452', (curso.rubro || '').toUpperCase());
+    setNodeText('39:9454', curso.titulo);
+    setNodeText('39:9459', `${curso.institucion} (${curso.ciudad})`);
+    setNodeText('39:9467', curso.cohorte || `Cohorte ${curso.ciudad}`);
+    setNodeText('39:9474', `${curso.duracion} · ${curso.modalidad}`);
+    setNodeText('39:9481', 'Certificado digital con QR');
+    hydrateCancelModal(curso, basePrice > 0 ? `${formatARS(basePrice)} ARS` : 'Gratuito');
 
     const cuotasSelect = document.querySelector('select[data-node-id="39:9383"]');
 
@@ -515,7 +603,6 @@
     let mpPanel = null;
     let transferPanel = null;
     let transferRefInput = null;
-    let mpVerified = Boolean(saved.mpVerified);
 
     if (cardFormContainer) {
       mpPanel = document.createElement('div');
@@ -528,20 +615,13 @@
             <span style="display:inline-block;background:#d9e6dc;color:#173b32;font-size:11px;font-weight:700;padding:4px 10px;border-radius:999px;text-transform:uppercase;margin-bottom:10px;">Acreditación inmediata · PC y Celular</span>
             <h3 style="font-size:18px;font-weight:800;color:#00251d;margin-bottom:6px;">Pagá con tu cuenta de Mercado Pago</h3>
             <p style="font-size:13.5px;color:#414845;line-height:1.5;margin-bottom:12px;">
-              <strong>Desde PC:</strong> escaneá el QR con tu teléfono.<br>
-              <strong>Desde celular:</strong> tocá el botón inferior para abrir la app y confirmar el débito al instante.
+              Seleccioná este método y continuá al paso de revisión. El pago con dinero en cuenta o QR se confirmará recién al finalizar en el <strong>Paso 3</strong>.
             </p>
-            <div style="background:#ffffff;border:1px solid #d2e7dc;border-radius:14px;padding:12px 14px;font-size:13px;color:#141e1b;margin-bottom:14px;">
+            <div style="background:#ffffff;border:1px solid #d2e7dc;border-radius:14px;padding:12px 14px;font-size:13px;color:#141e1b;">
               <div><strong>Comercio:</strong> capacitados.ar (Tierra del Fuego)</div>
               <div><strong>Total a abonar:</strong> <span id="mp-total-amount" style="color:#173b32;font-weight:800;">${formatARS(getState().totalFinal ?? basePrice)} ARS</span></div>
               <div><strong>Comprobante para:</strong> ${saved.email || 'tu correo registrado'}</div>
             </div>
-            <button type="button" id="btn-mp-pay" style="width:100%;background:#009ee3;color:#ffffff;border:none;border-radius:9999px;padding:12px 20px;font-size:14px;font-weight:700;cursor:pointer;font-family:'Plus Jakarta Sans',sans-serif;transition:opacity 0.15s ease;">
-              ${mpVerified ? '✓ Pago acreditado en Mercado Pago' : 'Abrir app y pagar con Mercado Pago →'}
-            </button>
-            <p id="mp-status-msg" style="font-size:12.5px;font-weight:700;margin-top:8px;color:${mpVerified ? '#173b32' : '#556159'};">
-              ${mpVerified ? '✓ Acreditación verificada. Ya podés presionar "Continuar a Revisión".' : 'Al confirmarse el pago, se habilitará el paso de revisión.'}
-            </p>
           </div>
           <div style="background:#ffffff;border:1px solid #d2e7dc;border-radius:18px;padding:16px;text-align:center;flex:0 0 auto;margin:0 auto;">
             <svg width="128" height="128" viewBox="0 0 120 120" fill="none" aria-label="Código QR de Mercado Pago">
@@ -560,7 +640,7 @@
               <rect x="94" y="76" width="14" height="10" fill="#173b32"/><rect x="54" y="92" width="18" height="12" fill="#173b32"/>
               <rect x="80" y="94" width="10" height="14" fill="#173b32"/><rect x="98" y="94" width="10" height="10" fill="#173b32"/>
             </svg>
-            <div style="font-size:11px;font-weight:700;color:#42655b;margin-top:6px;">QR Interoperable (PC)</div>
+            <div style="font-size:11px;font-weight:700;color:#42655b;margin-top:6px;">QR / App Mercado Pago</div>
           </div>
         </div>`;
 
@@ -596,35 +676,6 @@
       cardFormContainer.insertBefore(mpPanel, cardGraphic);
       cardFormContainer.insertBefore(transferPanel, cardGraphic);
 
-      const mpPayBtn = document.getElementById('btn-mp-pay');
-      const mpStatusMsg = document.getElementById('mp-status-msg');
-      if (mpPayBtn) {
-        if (mpVerified) mpPayBtn.style.background = '#173b32';
-        mpPayBtn.addEventListener('click', () => {
-          if (mpVerified) return;
-          mpPayBtn.disabled = true;
-          mpPayBtn.style.opacity = '0.75';
-          mpPayBtn.textContent = 'Verificando acreditación en Mercado Pago...';
-          if (mpStatusMsg) {
-            mpStatusMsg.style.color = '#42655b';
-            mpStatusMsg.textContent = 'Esperando confirmación de la billetera...';
-          }
-          setTimeout(() => {
-            mpVerified = true;
-            saveState({ mpVerified: true, paymentMethod: 'mercadopago' });
-            mpPayBtn.disabled = false;
-            mpPayBtn.style.opacity = '1';
-            mpPayBtn.style.background = '#173b32';
-            mpPayBtn.textContent = '✓ Pago acreditado en Mercado Pago';
-            if (mpStatusMsg) {
-              mpStatusMsg.style.color = '#173b32';
-              mpStatusMsg.textContent = '✓ Acreditación verificada. Los demás métodos se bloquearon para evitar doble cobro; presioná "Continuar a Revisión".';
-            }
-            applyPaymentLockUI();
-          }, 1100);
-        });
-      }
-
       transferRefInput = document.getElementById('checkout-transfer-ref');
       if (transferRefInput) {
         transferRefInput.addEventListener('keydown', (e) => {
@@ -649,29 +700,7 @@
       });
     }
 
-    function applyPaymentLockUI() {
-      if (!mpVerified) return;
-      paymentCards.forEach((card) => {
-        const m = card.getAttribute('data-payment-method');
-        if (m !== 'mercadopago') {
-          card.style.opacity = '0.45';
-          card.style.cursor = 'not-allowed';
-          card.setAttribute('aria-disabled', 'true');
-          card.setAttribute('title', 'El pago ya fue acreditado con Mercado Pago');
-        }
-      });
-    }
-
     function switchPaymentMethod(method) {
-      if (mpVerified && method !== 'mercadopago') {
-        const mpMsg = document.getElementById('mp-status-msg');
-        if (mpMsg) {
-          mpMsg.style.color = '#173b32';
-          mpMsg.textContent = '✓ El pago ya fue acreditado con Mercado Pago. Para evitar doble cobro, los demás métodos están bloqueados. Presioná "Continuar a Revisión".';
-        }
-        return;
-      }
-
       selectedMethod = method;
       paymentCards.forEach((card) => {
         card.classList.toggle('is-selected', card.getAttribute('data-payment-method') === method);
@@ -697,7 +726,6 @@
       const trAmt = document.getElementById('transfer-total-amount');
       if (mpAmt) mpAmt.textContent = currentTotal > 0 ? `${formatARS(currentTotal)} ARS` : 'Gratuito';
       if (trAmt) trAmt.textContent = currentTotal > 0 ? `${formatARS(currentTotal)} ARS` : 'Gratuito';
-      applyPaymentLockUI();
     }
 
     paymentCards.forEach((card) => {
@@ -706,7 +734,6 @@
       });
     });
 
-    if (mpVerified) selectedMethod = 'mercadopago';
     switchPaymentMethod(selectedMethod);
 
     // Validar y guardar al presionar "Continuar a Revisión"
@@ -774,18 +801,8 @@
             cuotaAmount
           });
         } else if (selectedMethod === 'mercadopago') {
-          if (!mpVerified) {
-            const mpMsg = document.getElementById('mp-status-msg');
-            if (mpMsg) {
-              mpMsg.style.color = '#ba1a1a';
-              mpMsg.textContent = 'Primero presioná "Abrir app y pagar con Mercado Pago" para acreditar el pago.';
-            }
-            document.getElementById('btn-mp-pay')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
-            return;
-          }
           saveState({
             paymentMethod: 'mercadopago',
-            mpVerified: true,
             cardBrand: 'Mercado Pago',
             cardLast4: '',
             cardHolder: (getState().nombre || 'Cuenta Mercado Pago').toUpperCase(),
@@ -808,7 +825,7 @@
           });
         }
 
-        window.location.href = 'checkout-paso-3.html';
+        window.location.href = `checkout-paso-3.html?id=${encodeURIComponent(curso.id)}`;
       });
     });
   }
@@ -818,22 +835,34 @@
   // ========================================================================
   function initPaso3(curso) {
     const saved = getState();
-    const total = saved.totalFinal !== undefined ? saved.totalFinal : curso.precio;
+    const total = saved.cursoId === curso.id && saved.totalFinal !== undefined ? saved.totalFinal : curso.precio;
     const cuotasCount = saved.cuotasCount || 3;
     const cuotaAmount = saved.cuotaAmount || Math.round(total / 3);
+
+    // Hidratar tarjeta lateral con el curso seleccionado
+    setNodeImage('39:9733', curso.imagen, curso.titulo);
+    setNodeText('39:9737', curso.badgeModalidad || curso.modalidad);
+    setNodeText('39:9740', curso.rubro);
+    setNodeText('39:9742', curso.titulo);
+    setNodeText('39:9749', curso.institucion);
+    setNodeText('39:9751', curso.sede);
+    setNodeText('39:9759', curso.cohorte || `Cohorte ${curso.ciudad}`);
+    setNodeText('39:9764', curso.duracion);
+    setNodeText('39:9769', 'Certificado digital con QR');
+    hydrateCancelModal(curso, total > 0 ? `${formatARS(total)} ARS` : 'Gratuito');
 
     if (saved.nombre) setNodeText('39:9625', saved.nombre);
     if (saved.dni) setNodeText('39:9629', `DNI ${Number(saved.dni).toLocaleString('es-AR')}`);
     if (saved.email) setNodeText('39:9641', saved.email);
 
     if (saved.paymentMethod === 'mercadopago') {
-      setNodeText('39:9670', 'Mercado Pago · Dinero en cuenta / QR');
-      setNodeText('39:9672', 'PAGO ACREDITADO AL INSTANTE');
-      setNodeText('39:9675', 'PAGO ACREDITADO');
-      setNodeText('39:9677', 'Pago único acreditado');
+      setNodeText('39:9670', 'Mercado Pago · Dinero en cuenta o QR');
+      setNodeText('39:9672', 'ACREDITACIÓN INMEDIATA AL CONFIRMAR');
+      setNodeText('39:9675', 'MEDIO ELEGIDO EN PASO 2');
+      setNodeText('39:9677', total > 0 ? '1 pago con Mercado Pago de' : 'Gratuito');
       setNodeText('39:9679', total > 0 ? `${formatARS(total)} ARS ` : 'Gratuito ');
-      setNodeText('39:9680', 'total');
-      setNodeText('39:9727', 'Finalizar Inscripción (Pago Acreditado)');
+      setNodeText('39:9680', total > 0 ? 'total' : '');
+      setNodeText('39:9727', total > 0 ? `Confirmar Inscripción y Pagar ${formatARS(total)} ARS` : 'Confirmar Inscripción Gratuita');
     } else if (saved.paymentMethod === 'transferencia') {
       setNodeText('39:9670', 'Transferencia Bancaria (Alias CAPACITADOS.TDF)');
       setNodeText('39:9672', `COMPROBANTE N° ${saved.transferRef || 'REGISTRADO'}`);
@@ -849,7 +878,7 @@
       }
       setNodeText('39:9675', 'FINANCIACIÓN ELEGIDA EN PASO 2');
       if (total === 0) {
-        setNodeText('39:9677', 'Sin arancel');
+        setNodeText('39:9677', 'Gratuito');
         setNodeText('39:9679', 'Gratuito ');
         setNodeText('39:9680', '');
       } else if (cuotasCount === 1) {
@@ -889,7 +918,7 @@
     } else if (saved.cardLast4) {
       medioPago = `${saved.cardBrand || 'Tarjeta de Crédito'} terminada en •••• ${saved.cardLast4}`;
     }
-    const planCuotas = saved.planCuotas || (total > 0 ? `1 pago de ${formatARS(total)} ARS` : 'Beca 100% (Sin arancel)');
+    const planCuotas = saved.planCuotas || (total > 0 ? `1 pago de ${formatARS(total)} ARS` : 'Beca 100% (Gratuito)');
     const totalTexto = total > 0 ? `${formatARS(total)} ARS` : 'Gratuito (Becado)';
     const cuponLine = saved.couponCode
       ? `<tr><td class="k">Cupón aplicado</td><td class="v">${saved.couponCode} (${saved.discountPercent}% OFF)</td></tr>`
@@ -1012,7 +1041,7 @@
   // ========================================================================
   function initConfirmacion(curso) {
     const saved = getState();
-    const total = saved.totalFinal !== undefined ? saved.totalFinal : curso.precio;
+    const total = saved.cursoId === curso.id && saved.totalFinal !== undefined ? saved.totalFinal : curso.precio;
     const firstName = (saved.nombre || '').trim().split(/\s+/)[0];
 
     if (firstName) {
@@ -1021,10 +1050,19 @@
     if (saved.email) {
       const emailP = document.querySelector('[data-node-id="39:9904"] p');
       if (emailP) {
-        emailP.innerHTML = `Te enviamos el comprobante fiscal y la constancia de matriculación oficial a <span class="font-bold text-[#141e1b]">${saved.email}</span>.`;
+        emailP.innerHTML = `A tu correo <span class="font-bold text-[#141e1b]">${saved.email}</span> llegará toda la información para proseguir con la cursada: horarios, accesos, comprobante y próximos pasos.`;
       }
     }
-    setNodeText('39:9978', saved.cursoTitulo || curso.titulo);
+    setNodeText('39:9971', curso.badgeModalidad || curso.modalidad);
+    setNodeText('39:9973', curso.duracion);
+    setNodeText('39:9975', curso.cohorte || `Cohorte ${curso.ciudad}`);
+    setNodeText('39:9978', curso.titulo);
+    setNodeText('39:9980', curso.descripcion);
+    setNodeText('39:9988', curso.institucion);
+    setNodeText('39:9990', `${curso.rubro} · ${curso.ciudad}, Tierra del Fuego`);
+    setNodeText('39:9998', `Sede ${curso.modalidad}`);
+    setNodeText('39:10000', `${curso.sede} (${curso.ciudad}, Tierra del Fuego)`);
+    setNodeText('39:10014', curso.horario || curso.horarioCorto || curso.duracion);
     if (saved.nombre) setNodeText('39:10071', saved.nombre);
     if (saved.planCuotas) setNodeText('39:10076', saved.planCuotas);
     setNodeText('39:10085', total > 0 ? formatARS(total) : 'Gratuito');
@@ -1056,23 +1094,176 @@
     }
   }
 
+  // ========================================================================
+  // FLUJO GRATUITO (2 PASOS): Datos del Alumno -> Confirmación Directa
+  // ========================================================================
+  function initInscripcionGratuita(curso) {
+    const saved = getState();
+    const detailHref = `detalle-curso.html?id=${encodeURIComponent(curso.id)}`;
+    const backLink = document.getElementById('free-back-to-course');
+    const cancelLink = document.getElementById('free-cancel-link');
+    if (backLink) backLink.setAttribute('href', detailHref);
+    if (cancelLink) cancelLink.setAttribute('href', detailHref);
+
+    const imgEl = document.getElementById('free-course-img');
+    if (imgEl && curso.imagen) {
+      imgEl.src = `../${curso.imagen}`;
+      imgEl.alt = curso.titulo;
+    }
+    const setIdText = (id, txt) => {
+      const el = document.getElementById(id);
+      if (el && txt !== undefined && txt !== null) el.textContent = txt;
+    };
+    const disponibles = Math.max(0, (curso.cupoMax || 20) - (curso.inscriptos || 0));
+    const pct = Math.min(100, Math.max(8, Math.round(((curso.inscriptos || 10) / (curso.cupoMax || 20)) * 100)));
+
+    setIdText('free-course-modalidad', curso.badgeModalidad || curso.modalidad);
+    setIdText('free-course-rubro', curso.rubro);
+    setIdText('free-course-titulo', curso.titulo);
+    setIdText('free-course-academia', `Academia: ${curso.institucion}`);
+    setIdText('free-course-duracion', curso.duracion);
+    setIdText('free-course-horario', curso.horario || curso.horarioCorto || 'Según cohorte');
+    setIdText('free-course-sede', `${curso.sede} (${curso.ciudad})`);
+    setIdText('free-course-cupos', disponibles > 0 ? `${disponibles} cupos disponibles` : 'Cupo completo');
+    setIdText('free-course-inscriptos', `${curso.inscriptos || 0}/${curso.cupoMax || 20} inscriptos`);
+    const barEl = document.getElementById('free-course-bar');
+    if (barEl) {
+      barEl.style.width = `${pct}%`;
+      barEl.style.background = curso.cuposUrgente ? '#d29049' : '#42655b';
+    }
+    const cuposEl = document.getElementById('free-course-cupos');
+    if (cuposEl && curso.cuposUrgente) cuposEl.style.color = '#d29049';
+
+    const nombreEl = document.getElementById('free-nombre');
+    const dniEl = document.getElementById('free-dni');
+    const telEl = document.getElementById('free-telefono');
+    const emailEl = document.getElementById('free-email');
+    const termsEl = document.getElementById('free-terms');
+    const errEl = document.getElementById('free-form-error');
+    const formEl = document.getElementById('free-enroll-form');
+
+    if (nombreEl && saved.nombre) nombreEl.value = saved.nombre;
+    if (dniEl && saved.dni) dniEl.value = saved.dni;
+    if (telEl && saved.telefono) telEl.value = saved.telefono;
+    if (emailEl && saved.email) emailEl.value = saved.email;
+
+    [dniEl, telEl].forEach((numInput) => {
+      if (!numInput) return;
+      numInput.addEventListener('input', () => {
+        numInput.value = numInput.value.replace(/\D/g, '');
+      });
+    });
+
+    if (formEl) {
+      formEl.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const nombre = (nombreEl?.value || '').trim();
+        const dni = (dniEl?.value || '').replace(/\D/g, '');
+        const telefono = (telEl?.value || '').replace(/\D/g, '');
+        const email = (emailEl?.value || '').trim();
+
+        let msg = '';
+        if (nombre.length < 3 || !nombre.includes(' ')) msg = 'Ingresá tu nombre y apellido completo.';
+        else if (dni.length < 7 || dni.length > 8) msg = 'Ingresá un DNI válido de 7 u 8 dígitos.';
+        else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) msg = 'Ingresá un correo electrónico válido.';
+        else if (!termsEl?.checked) msg = 'Debés aceptar los términos de inscripción para continuar.';
+
+        if (msg) {
+          if (errEl) {
+            errEl.textContent = msg;
+            errEl.style.display = 'block';
+          }
+          return;
+        }
+        if (errEl) errEl.style.display = 'none';
+
+        saveState({
+          cursoId: curso.id,
+          cursoTitulo: curso.titulo,
+          cursoInstitucion: curso.institucion,
+          nombre,
+          dni,
+          telefono,
+          email,
+          paymentMethod: 'gratuito',
+          planCuotas: 'Gratuito (100% becado)',
+          precioBase: 0,
+          discountPercent: 0,
+          couponCode: '',
+          totalFinal: 0
+        });
+
+        window.location.href = `confirmacion-gratuita.html?id=${encodeURIComponent(curso.id)}`;
+      });
+    }
+  }
+
+  function initConfirmacionGratuita(curso) {
+    const saved = getState();
+    const firstName = (saved.nombre || '').trim().split(/\s+/)[0];
+    const setIdText = (id, txt) => {
+      const el = document.getElementById(id);
+      if (el && txt !== undefined && txt !== null) el.textContent = txt;
+    };
+
+    if (firstName) {
+      setIdText('free-conf-headline', `¡Felicitaciones, ${firstName}! Tu vacante está confirmada.`);
+    }
+    const emailMsg = document.getElementById('free-conf-email-msg');
+    if (emailMsg && saved.email) {
+      emailMsg.innerHTML = `A tu correo <strong>${saved.email}</strong> llegará toda la información para proseguir con la cursada: horarios, accesos, constancia y próximos pasos. No necesitás realizar ningún pago.`;
+    }
+
+    setIdText('free-conf-modalidad', curso.badgeModalidad || curso.modalidad);
+    setIdText('free-conf-duracion', curso.duracion);
+    setIdText('free-conf-titulo', curso.titulo);
+    setIdText('free-conf-desc', curso.descripcion);
+    setIdText('free-conf-academia', curso.institucion);
+    setIdText('free-conf-alumno', saved.nombre ? `${saved.nombre}${saved.dni ? ` (DNI ${saved.dni})` : ''}` : 'Alumno registrado');
+    setIdText('free-conf-sede', `${curso.sede} (${curso.ciudad}, Tierra del Fuego)`);
+    setIdText('free-conf-horario', curso.horario || curso.horarioCorto || curso.duracion);
+
+    const downloadBtn = document.getElementById('free-download-constancia');
+    if (downloadBtn) {
+      downloadBtn.addEventListener('click', (e) => {
+        e.preventDefault();
+        printOfficialDocument('constancia', curso, saved, 0);
+      });
+    }
+  }
+
   async function initCheckout() {
     const page = document.body.getAttribute('data-page') || '';
-    if (!['checkout-paso-1.html', 'checkout-paso-2.html', 'checkout-paso-3.html', 'confirmacion.html'].includes(page)) {
+    const supported = [
+      'checkout-paso-1.html',
+      'checkout-paso-2.html',
+      'checkout-paso-3.html',
+      'confirmacion.html',
+      'cancelacion.html',
+      'inscripcion-gratuita.html',
+      'confirmacion-gratuita.html'
+    ];
+    if (!supported.includes(page)) {
       return;
     }
     const curso = await resolveSelectedCourse();
     if (page === 'checkout-paso-1.html') {
-      renderUnifiedWizard(1);
+      renderUnifiedWizard(1, curso.id);
       initPaso1(curso);
     } else if (page === 'checkout-paso-2.html') {
-      renderUnifiedWizard(2);
+      renderUnifiedWizard(2, curso.id);
       initPaso2(curso);
     } else if (page === 'checkout-paso-3.html') {
-      renderUnifiedWizard(3);
+      renderUnifiedWizard(3, curso.id);
       initPaso3(curso);
     } else if (page === 'confirmacion.html') {
       initConfirmacion(curso);
+    } else if (page === 'cancelacion.html') {
+      initPaso2(curso);
+    } else if (page === 'inscripcion-gratuita.html') {
+      initInscripcionGratuita(curso);
+    } else if (page === 'confirmacion-gratuita.html') {
+      initConfirmacionGratuita(curso);
     }
   }
 

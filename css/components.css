@@ -714,6 +714,23 @@ select.real-select--field:hover {
   transform: rotate(180deg);
 }
 
+.syllabus-badge-num {
+  width: 36px !important;
+  height: 36px !important;
+  min-width: 36px !important;
+  border-radius: 9999px !important;
+  padding: 0 !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  flex-shrink: 0 !important;
+}
+
+.syllabus-badge-num p {
+  line-height: 1 !important;
+  margin: 0 !important;
+}
+
 .syllabus-card.is-open .syllabus-badge-num {
   background-color: #173b32 !important;
 }
@@ -724,7 +741,27 @@ select.real-select--field:hover {
 
 .syllabus-body {
   border-top: 1px solid rgba(23, 59, 50, 0.08);
+  padding: 20px 28px 26px 28px !important;
+  box-sizing: border-box !important;
   animation: syllabusFadeIn 0.22s ease-out;
+}
+
+.syllabus-body ul {
+  list-style-type: disc !important;
+  padding-left: 22px !important;
+  margin: 8px 0 14px 0 !important;
+}
+
+.syllabus-body li {
+  margin-bottom: 6px;
+  line-height: 1.5;
+}
+
+.syllabus-body .rounded-full {
+  border-radius: 9999px !important;
+  padding: 5px 12px !important;
+  display: inline-flex;
+  align-items: center;
 }
 
 @keyframes syllabusFadeIn {
@@ -1107,6 +1144,7 @@ select.real-select--field:hover {
 [data-name="Card Visual Header"] .absolute > .rounded-\[9999px\],
 [data-curso-id] .absolute > .rounded-\[9999px\]:not([data-name="Button - Guardar curso"]),
 .course-img-badge {
+  background-color: #ffffff !important;
   border: 1.5px solid rgba(23, 59, 50, 0.45) !important;
   box-shadow: 0 2px 6px rgba(0, 0, 0, 0.22) !important;
 }

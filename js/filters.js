@@ -17,6 +17,108 @@
     return (el?.textContent || '').replace(/\s+/g, ' ').trim();
   }
 
+  // Modal de filtros reutilizable SOLO para móvil (<= 900px, en PC es invisible por CSS)
+  function setupMobileFilterDrawer({ panelEl, triggerHostEl, insertBeforeEl, onClear, singularLabel, pluralLabel }) {
+    if (!panelEl || !triggerHostEl) return { update: () => {} };
+    if (panelEl.dataset.mobileDrawerReady === 'true') return { update: () => {} };
+    panelEl.dataset.mobileDrawerReady = 'true';
+    panelEl.classList.add('mobile-filter-drawer');
+
+    // Envolver los hijos existentes en .mobile-filter-modal-body sin perder event listeners
+    const bodyWrap = document.createElement('div');
+    bodyWrap.className = 'mobile-filter-modal-body w-full flex flex-col gap-[16px]';
+    while (panelEl.firstChild) {
+      bodyWrap.appendChild(panelEl.firstChild);
+    }
+
+    const header = document.createElement('div');
+    header.className = 'mobile-filter-modal-header';
+    header.innerHTML = `
+      <h3 class="mobile-filter-modal-title">Filtros</h3>
+      <div class="mobile-filter-modal-actions">
+        <button type="button" class="mobile-filter-modal-clear">Limpiar</button>
+        <button type="button" class="mobile-filter-modal-close" aria-label="Cerrar filtros"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg></button>
+      </div>`;
+
+    const footer = document.createElement('div');
+    footer.className = 'mobile-filter-modal-footer';
+    footer.innerHTML = `<button type="button" class="mobile-filter-modal-apply">Ver resultados</button>`;
+
+    panelEl.appendChild(header);
+    panelEl.appendChild(bodyWrap);
+    panelEl.appendChild(footer);
+
+    // Botón disparador compacto (solo visible <= 900px)
+    const triggerBtn = document.createElement('button');
+    triggerBtn.type = 'button';
+    triggerBtn.className = 'mobile-filter-trigger';
+    triggerBtn.innerHTML = `
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <line x1="4" y1="6" x2="20" y2="6"></line>
+        <line x1="7" y1="12" x2="17" y2="12"></line>
+        <line x1="10" y1="18" x2="14" y2="18"></line>
+      </svg>
+      <span>Filtros</span>
+      <span class="mobile-filter-trigger-badge is-empty">0</span>`;
+
+    if (insertBeforeEl && insertBeforeEl.parentElement === triggerHostEl) {
+      triggerHostEl.insertBefore(triggerBtn, insertBeforeEl);
+    } else {
+      triggerHostEl.prepend(triggerBtn);
+    }
+
+    const badgeEl = triggerBtn.querySelector('.mobile-filter-trigger-badge');
+    const applyBtn = footer.querySelector('.mobile-filter-modal-apply');
+    const closeBtn = header.querySelector('.mobile-filter-modal-close');
+    const clearBtn = header.querySelector('.mobile-filter-modal-clear');
+
+    const placeholder = document.createComment('mobile-filter-drawer-anchor');
+
+    const openDrawer = () => {
+      if (panelEl.parentNode && panelEl.parentNode !== document.body) {
+        panelEl.parentNode.insertBefore(placeholder, panelEl);
+        document.body.appendChild(panelEl);
+      }
+      panelEl.classList.add('is-mobile-open');
+      document.body.style.overflow = 'hidden';
+    };
+    const closeDrawer = () => {
+      panelEl.classList.remove('is-mobile-open');
+      document.body.style.overflow = '';
+      if (placeholder.parentNode) {
+        placeholder.parentNode.insertBefore(panelEl, placeholder);
+        placeholder.parentNode.removeChild(placeholder);
+      }
+    };
+
+    triggerBtn.addEventListener('click', (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      openDrawer();
+    });
+    closeBtn.addEventListener('click', closeDrawer);
+    applyBtn.addEventListener('click', closeDrawer);
+    clearBtn.addEventListener('click', () => {
+      if (typeof onClear === 'function') onClear();
+    });
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && panelEl.classList.contains('is-mobile-open')) closeDrawer();
+    });
+
+    return {
+      update(resultCount, activeCount) {
+        if (badgeEl) {
+          badgeEl.textContent = String(activeCount || 0);
+          badgeEl.classList.toggle('is-empty', !activeCount);
+        }
+        if (applyBtn) {
+          const unit = resultCount === 1 ? (singularLabel || 'resultado') : (pluralLabel || 'resultados');
+          applyBtn.textContent = `Ver ${resultCount} ${unit}`;
+        }
+      }
+    };
+  }
+
   // ========================================================================
   // 1. EXPLORAR CURSOS — Buscador, Pills, Checkboxes, Rango de Precio, Orden
   // ========================================================================
@@ -35,6 +137,7 @@
       soloGratuitos: false,
       soloCuotas: false,
       maxPrecio: 45000,
+      page: 1,
       sort: 'Más populares',
       academiaParam: ''
     };
@@ -88,7 +191,7 @@
           max="45000"
           step="1000"
           value="45000"
-          aria-label="Arancel máximo en ARS"
+          aria-label="Precio máximo en ARS"
           style="width:100%;accent-color:#173b32;cursor:pointer;"
         />`;
       arancelBox.appendChild(sliderWrap);
@@ -309,7 +412,8 @@
     });
 
     // 1g. Función central de filtrado + ordenamiento + actualización de UI
-    function applyCursosFilters() {
+    function applyCursosFilters(resetPage = true) {
+      if (resetPage) state.page = 1;
       const q = normalizeText(state.query);
 
       let result = allCursos.filter((c) => {
@@ -374,7 +478,7 @@
 
       // Ordenamiento
       result = [...result];
-      if (state.sort === 'Menor arancel') {
+      if (state.sort === 'Menor precio') {
         result.sort((a, b) => a.precio - b.precio);
       } else if (state.sort === 'Mayor valoración (4.8+)') {
         result.sort((a, b) => b.rating - a.rating || b.resenas - a.resenas);
@@ -387,7 +491,63 @@
         result.sort((a, b) => b.resenas - a.resenas);
       }
 
-      window.CapacitadosData.renderCursosGrid(result, gridContainer);
+      const EXPLORAR_PAGE_SIZE = 6;
+      const totalPages = Math.max(1, Math.ceil(result.length / EXPLORAR_PAGE_SIZE));
+      if (state.page > totalPages) state.page = 1;
+      const startIdx = (state.page - 1) * EXPLORAR_PAGE_SIZE;
+      const pageItems = result.slice(startIdx, startIdx + EXPLORAR_PAGE_SIZE);
+
+      window.CapacitadosData.renderCursosGrid(pageItems, gridContainer);
+
+      // Paginación real dinámica en explorar-cursos.html ([data-node-id="32:6976"])
+      const pagBar = document.querySelector('[data-node-id="32:6976"]');
+      if (pagBar) {
+        pagBar.style.display = result.length > 0 ? 'flex' : 'none';
+        const prevBtn = pagBar.querySelector('[data-node-id="32:6977"]');
+        const nextBtn = pagBar.querySelector('[data-node-id="32:6989"]');
+        const numsHost = pagBar.querySelector('[data-node-id="32:6982"] > div');
+
+        if (prevBtn) {
+          prevBtn.style.cursor = state.page > 1 ? 'pointer' : 'not-allowed';
+          prevBtn.style.opacity = state.page > 1 ? '1' : '0.45';
+          prevBtn.onclick = () => {
+            if (state.page > 1) {
+              state.page -= 1;
+              applyCursosFilters(false);
+              gridContainer?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            }
+          };
+        }
+        if (nextBtn) {
+          nextBtn.style.cursor = state.page < totalPages ? 'pointer' : 'not-allowed';
+          nextBtn.style.opacity = state.page < totalPages ? '1' : '0.45';
+          nextBtn.onclick = () => {
+            if (state.page < totalPages) {
+              state.page += 1;
+              applyCursosFilters(false);
+              gridContainer?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            }
+          };
+        }
+        if (numsHost) {
+          numsHost.innerHTML = '';
+          for (let p = 1; p <= totalPages; p++) {
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            const isCurr = p === state.page;
+            btn.className = `${
+              isCurr ? 'bg-[#173b32] text-white' : 'bg-white text-[#141e1b]'
+            } flex items-center justify-center rounded-[9999px] shrink-0 size-[36px] font-bold text-[13px] border-0 cursor-pointer drop-shadow-[0px_1px_1px_rgba(0,0,0,0.05)]`;
+            btn.textContent = String(p);
+            btn.addEventListener('click', () => {
+              state.page = p;
+              applyCursosFilters(false);
+              gridContainer?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            });
+            numsHost.appendChild(btn);
+          }
+        }
+      }
 
       // Actualizar contador, breadcrumb y chip activo
       const counterP = document.querySelector('[data-node-id="32:6324"] p');
@@ -420,7 +580,30 @@
           activeChip.style.display = 'none';
         }
       }
+
+      const activeFilterCount =
+        state.ciudades.size +
+        state.instituciones.size +
+        state.rubros.size +
+        state.modalidades.size +
+        state.turnos.size +
+        (state.soloGratuitos ? 1 : 0) +
+        (state.soloCuotas ? 1 : 0) +
+        (state.pillRubro !== 'todos' ? 1 : 0) +
+        (state.maxPrecio < 45000 ? 1 : 0);
+      explorarMobileDrawer.update(result.length, activeFilterCount);
     }
+
+    const explorarSortWrap = document.querySelector('[data-node-id="32:6321"]');
+    if (explorarSortWrap) explorarSortWrap.classList.add('mobile-filter-toolbar');
+    const explorarMobileDrawer = setupMobileFilterDrawer({
+      panelEl: document.querySelector('[data-node-id="32:6349"]'),
+      triggerHostEl: explorarSortWrap,
+      insertBeforeEl: explorarSortWrap?.querySelector('[data-node-id="32:6339"]') || null,
+      onClear: resetAllCursosFilters,
+      singularLabel: 'resultado',
+      pluralLabel: 'resultados'
+    });
 
     // Leer parámetros iniciales de URL (?filtro=, ?academia=, ?q=)
     const params = new URLSearchParams(window.location.search);
@@ -613,6 +796,46 @@
         const label = filtered.length === 1 ? 'institución encontrada' : 'instituciones encontradas';
         counterP.textContent = `Mostrando ${filtered.length} de ${allAcademias.length} ${label}`;
       }
+
+      const activeCount =
+        (state.ubicacion !== 'todas' ? 1 : 0) +
+        (state.rubro !== 'todos' ? 1 : 0);
+      acadMobileDrawer.update(filtered.length, activeCount);
+    }
+
+    // Modal de filtros móvil para Academias (envuelve localidad + categorías solo en <= 900px)
+    let acadMobileDrawer = { update: () => {} };
+    const acadLocBox = document.querySelector('[data-node-id="32:7100"]');
+    const acadRubroBox = document.querySelector('[data-node-id="32:7125"]');
+    if (acadLocBox && acadRubroBox && acadLocBox.parentElement) {
+      const parentRail = acadLocBox.parentElement;
+      const toolbarRow = document.createElement('div');
+      toolbarRow.className = 'mobile-filter-toolbar';
+      parentRail.insertBefore(toolbarRow, acadLocBox);
+
+      const panelWrap = document.createElement('div');
+      panelWrap.className = 'w-full flex flex-col gap-[12px]';
+      parentRail.insertBefore(panelWrap, acadLocBox);
+      panelWrap.appendChild(acadLocBox);
+      panelWrap.appendChild(acadRubroBox);
+
+      acadMobileDrawer = setupMobileFilterDrawer({
+        panelEl: panelWrap,
+        triggerHostEl: toolbarRow,
+        onClear: () => {
+          state.ubicacion = 'todas';
+          state.rubro = 'todos';
+          if (ubicacionGroup?.firstElementChild) {
+            syncPillGroup(ubicacionGroup, ubicacionGroup.firstElementChild, 'bg-[#dfebe6]', 'text-[#141e1b]');
+          }
+          if (rubroGroup?.firstElementChild) {
+            syncPillGroup(rubroGroup, rubroGroup.firstElementChild, 'bg-white', 'text-[#414845]');
+          }
+          applyAcademiasFilters();
+        },
+        singularLabel: 'institución',
+        pluralLabel: 'instituciones'
+      });
     }
 
     applyAcademiasFilters();
@@ -676,14 +899,31 @@
         const txt = normalizeText(cleanText(card));
         const rule = cardSlugRules.find((r) => txt.includes(r.match));
         const href = rule ? `pages/explorar-cursos.html?filtro=${rule.slug}` : 'pages/explorar-cursos.html';
+        let count = 1;
         if (rule) {
-          const count = allCursos.filter((c) => c.rubro === rule.rubro).length;
+          count = allCursos.filter((c) => c.rubro === rule.rubro).length;
           const countP = Array.from(card.querySelectorAll('p')).find((p) => /\+?\d+\s*cursos/i.test(p.textContent || ''));
           if (countP) {
-            countP.textContent = count > 0 ? `${count} ${count === 1 ? 'curso activo' : 'cursos activos'}` : 'Próxima apertura';
+            countP.textContent =
+              count > 0 ? `${count} ${count === 1 ? 'curso activo' : 'cursos activos'}` : 'Próxima apertura · Marzo 2027';
           }
         }
         card.setAttribute('data-wired', 'true');
+        if (count === 0) {
+          card.removeAttribute('data-interactive');
+          card.setAttribute('aria-disabled', 'true');
+          card.style.cursor = 'default';
+          card.style.opacity = '0.88';
+          const arrowWrap = card.lastElementChild;
+          if (arrowWrap && arrowWrap !== card.firstElementChild) {
+            arrowWrap.style.visibility = 'hidden';
+          }
+          card.addEventListener('click', (e) => {
+            e.preventDefault();
+            e.stopPropagation();
+          });
+          return;
+        }
         card.setAttribute('data-interactive', 'true');
         card.style.cursor = 'pointer';
         card.addEventListener('click', (e) => {
@@ -721,17 +961,24 @@
       toggleBtn.innerHTML = '<span>Ocultar categorías</span><span aria-hidden="true">▲</span>';
 
       let isCollapsed = false;
-      toggleBtn.addEventListener('click', () => {
-        isCollapsed = !isCollapsed;
+      const syncCatVisibility = () => {
+        catGrid.classList.toggle('is-cat-collapsed', isCollapsed);
         catGrid.style.display = isCollapsed ? 'none' : '';
         toggleBtn.setAttribute('aria-expanded', isCollapsed ? 'false' : 'true');
         toggleBtn.innerHTML = isCollapsed
           ? '<span>Mostrar categorías</span><span aria-hidden="true">▼</span>'
           : '<span>Ocultar categorías</span><span aria-hidden="true">▲</span>';
         if (catSection) {
-          catSection.style.paddingTop = isCollapsed ? '24px' : '';
-          catSection.style.paddingBottom = isCollapsed ? '24px' : '';
+          catSection.style.paddingTop = isCollapsed ? '20px' : '';
+          catSection.style.paddingBottom = isCollapsed ? '20px' : '';
         }
+      };
+
+      toggleBtn.addEventListener('click', (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        isCollapsed = !isCollapsed;
+        syncCatVisibility();
       });
 
       if (existingLink) {
@@ -753,6 +1000,7 @@
       duraciones: new Set(),
       niveles: new Set(),
       maxPrecio: 45000,
+      page: 1,
       sort: 'Más populares'
     };
 
@@ -1006,7 +1254,8 @@
       });
     }
 
-    function applyHomeFilters() {
+    function applyHomeFilters(resetPage = true) {
+      if (resetPage) state.page = 1;
       const q = normalizeText(state.query);
       let result = allCursos.filter((c) => {
         if (q) {
@@ -1031,23 +1280,129 @@
       });
 
       result = [...result];
-      if (state.sort === 'Menor arancel') result.sort((a, b) => a.precio - b.precio);
+      if (state.sort === 'Menor precio') result.sort((a, b) => a.precio - b.precio);
       else if (state.sort === 'Mayor valoración (4.8+)') result.sort((a, b) => b.rating - a.rating || b.resenas - a.resenas);
       else if (state.sort === 'Próximos a iniciar') result.sort((a, b) => (b.cuposUrgente ? 1 : 0) - (a.cuposUrgente ? 1 : 0));
       else if (state.sort === 'Gratuitos / Becados') result.sort((a, b) => (a.precio === 0 ? 0 : 1) - (b.precio === 0 ? 0 : 1));
       else result.sort((a, b) => b.resenas - a.resenas);
 
-      // Mostrar hasta 9 cursos en inicio (o todos si filtró)
+      const HOME_PAGE_SIZE = 6;
+      const totalMatched = result.length;
+      const totalPages = Math.max(1, Math.ceil(totalMatched / HOME_PAGE_SIZE));
+      if (state.page > totalPages) state.page = 1;
+      const startIdx = (state.page - 1) * HOME_PAGE_SIZE;
+      const toRender = result.slice(startIdx, startIdx + HOME_PAGE_SIZE);
+
       const hasActiveFilter = q || state.rubro !== 'todos' || state.modalidades.size > 0 || state.duraciones.size > 0 || state.niveles.size > 0 || state.maxPrecio < 45000;
-      const toRender = hasActiveFilter ? result : result.slice(0, 6);
       window.CapacitadosData.renderCursosGrid(toRender, homeGrid);
 
       const subtitleP = document.querySelector('[data-node-id="32:5550"] p');
       if (subtitleP) {
         subtitleP.textContent = hasActiveFilter
-          ? `Mostrando ${result.length} ${result.length === 1 ? 'capacitación encontrada' : 'capacitaciones encontradas'} según tus filtros.`
+          ? `Mostrando ${toRender.length} de ${totalMatched} ${totalMatched === 1 ? 'curso encontrado' : 'cursos encontrados'} con los filtros aplicados.`
           : `Mostrando ${toRender.length} de ${allCursos.length} capacitaciones activas. Filtrá por modalidad, carga horaria o presupuesto.`;
       }
+
+      // Actualizar contador real y paginación dinámica (1, 2, 3...) en index.html
+      const pagCounterP = document.querySelector('[data-node-id="32:5947"] p');
+      if (pagCounterP) {
+        if (totalMatched === 0) {
+          pagCounterP.textContent = 'Mostrando 0 cursos con los filtros aplicados';
+        } else {
+          const fromNum = startIdx + 1;
+          const toNum = startIdx + toRender.length;
+          const rangeTxt = state.page === 1 ? `${toRender.length}` : `${fromNum}–${toNum}`;
+          pagCounterP.textContent = hasActiveFilter
+            ? `Mostrando ${rangeTxt} de ${totalMatched} ${totalMatched === 1 ? 'curso' : 'cursos'} con los filtros aplicados`
+            : `Mostrando ${rangeTxt} de ${totalMatched} cursos disponibles`;
+        }
+      }
+
+      const pagBtnsHost = document.querySelector('[data-node-id="32:5948"]');
+      if (pagBtnsHost) {
+        pagBtnsHost.innerHTML = '';
+        if (totalMatched > 0) {
+          const makeNavBtn = (label, disabled, onClick) => {
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.disabled = disabled;
+            btn.className = 'bg-[#e5f0eb] flex items-center justify-center rounded-[9999px] shrink-0 size-[40px] border-0 font-bold text-[15px] text-[#141e1b]';
+            btn.style.cursor = disabled ? 'not-allowed' : 'pointer';
+            btn.style.opacity = disabled ? '0.45' : '1';
+            btn.setAttribute('aria-label', label === '‹' ? 'Página anterior' : 'Página siguiente');
+            btn.textContent = label;
+            btn.addEventListener('click', onClick);
+            return btn;
+          };
+
+          pagBtnsHost.appendChild(
+            makeNavBtn('‹', state.page <= 1, () => {
+              if (state.page > 1) {
+                state.page -= 1;
+                applyHomeFilters(false);
+                homeGrid?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+              }
+            })
+          );
+
+          for (let p = 1; p <= totalPages; p++) {
+            const isCurr = p === state.page;
+            const pBtn = document.createElement('button');
+            pBtn.type = 'button';
+            pBtn.className = `${
+              isCurr ? 'bg-[#173b32] text-white' : 'bg-[#e5f0eb] text-[#141e1b]'
+            } flex items-center justify-center rounded-[9999px] shrink-0 size-[40px] border-0 font-bold text-[13px] cursor-pointer`;
+            pBtn.textContent = String(p);
+            pBtn.addEventListener('click', () => {
+              state.page = p;
+              applyHomeFilters(false);
+              homeGrid?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            });
+            pagBtnsHost.appendChild(pBtn);
+          }
+
+          pagBtnsHost.appendChild(
+            makeNavBtn('›', state.page >= totalPages, () => {
+              if (state.page < totalPages) {
+                state.page += 1;
+                applyHomeFilters(false);
+                homeGrid?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+              }
+            })
+          );
+        }
+      }
+
+      const activeCount =
+        (state.rubro !== 'todos' ? 1 : 0) +
+        state.modalidades.size +
+        state.duraciones.size +
+        state.niveles.size +
+        (state.maxPrecio < 45000 ? 1 : 0);
+      homeMobileDrawer.update(totalMatched, activeCount);
+    }
+
+    // Modal de filtros móvil para Inicio (<= 900px — PC queda 100% intacto)
+    let homeMobileDrawer = { update: () => {} };
+    const homeSortBox = document.querySelector('[data-node-id="32:5551"]');
+    const homeAside = document.querySelector('[data-node-id="32:5558"]');
+    if (homeSortBox && homeAside && homeSortBox.parentElement) {
+      const toolbarWrap = document.createElement('div');
+      toolbarWrap.className = 'mobile-filter-toolbar';
+      homeSortBox.parentElement.insertBefore(toolbarWrap, homeSortBox);
+      toolbarWrap.appendChild(homeSortBox);
+
+      homeMobileDrawer = setupMobileFilterDrawer({
+        panelEl: homeAside,
+        triggerHostEl: toolbarWrap,
+        insertBeforeEl: homeSortBox,
+        onClear: () => {
+          const resetBtn = document.querySelector('[data-node-id="32:5565"]');
+          if (resetBtn) resetBtn.click();
+        },
+        singularLabel: 'resultado',
+        pluralLabel: 'resultados'
+      });
     }
 
     applyHomeFilters();

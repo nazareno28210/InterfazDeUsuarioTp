@@ -572,3 +572,364 @@
   }
 }
 
+/* ==========================================================================
+   Mobile Filter Drawer / Modal (SOLO <= 900px — PC queda 100% intacto)
+   Inicio (index.html), Explorar Cursos y Academias
+   ========================================================================== */
+.mobile-filter-trigger,
+.mobile-filter-modal-header,
+.mobile-filter-modal-footer {
+  display: none !important;
+}
+
+.is-cat-collapsed {
+  display: none !important;
+}
+
+@media (max-width: 900px) {
+  /* Trust Stats Banner (16, 6, 1.200+, 4.9/5) compacto en grilla 2x2 en celular */
+  [data-node-id="32:5412"] {
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 10px 12px !important;
+    padding: 12px 14px !important;
+  }
+
+  [data-node-id="32:5412"] > div {
+    padding: 4px !important;
+    gap: 8px !important;
+    align-items: center !important;
+    min-width: 0 !important;
+  }
+
+  [data-node-id="32:5414"],
+  [data-node-id="32:5423"],
+  [data-node-id="32:5432"],
+  [data-node-id="32:5441"] {
+    width: 32px !important;
+    height: 32px !important;
+    border-radius: 9999px !important;
+  }
+
+  [data-node-id="32:5414"] > div,
+  [data-node-id="32:5423"] > div,
+  [data-node-id="32:5432"] > div,
+  [data-node-id="32:5441"] > div {
+    width: 14px !important;
+    height: 14px !important;
+  }
+
+  [data-node-id="32:5417"],
+  [data-node-id="32:5426"],
+  [data-node-id="32:5435"],
+  [data-node-id="32:5444"] {
+    gap: 2px !important;
+    min-width: 0 !important;
+    flex: 1 1 auto !important;
+  }
+
+  [data-node-id="32:5419"] p,
+  [data-node-id="32:5428"] p,
+  [data-node-id="32:5437"] p,
+  [data-node-id="32:5446"] p {
+    font-size: 18px !important;
+    line-height: 1.15 !important;
+  }
+
+  [data-node-id="32:5445"] {
+    flex-direction: row !important;
+    align-items: baseline !important;
+    gap: 2px !important;
+  }
+
+  [data-node-id="32:5446"],
+  [data-node-id="32:5447"] {
+    width: auto !important;
+  }
+
+  [data-node-id="32:5448"] p {
+    font-size: 12px !important;
+    line-height: 1.15 !important;
+  }
+
+  [data-node-id="32:5421"],
+  [data-node-id="32:5430"],
+  [data-node-id="32:5439"],
+  [data-node-id="32:5450"] {
+    white-space: normal !important;
+  }
+
+  [data-node-id="32:5421"] p,
+  [data-node-id="32:5430"] p,
+  [data-node-id="32:5439"] p,
+  [data-node-id="32:5450"] p {
+    font-size: 11.5px !important;
+    line-height: 1.25 !important;
+  }
+
+  /* Categorías Destacadas compactas en celular (2 columnas, menos altura) */
+  [data-node-id="32:5451"] {
+    padding-top: 24px !important;
+    padding-bottom: 24px !important;
+  }
+
+  [data-node-id="32:5452"] {
+    gap: 16px !important;
+  }
+
+  [data-node-id="32:5461"]:not(.is-cat-collapsed) {
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 10px !important;
+  }
+
+  [data-node-id="32:5461"] > div {
+    padding: 12px !important;
+    border-radius: 14px !important;
+    min-height: auto !important;
+  }
+
+  [data-node-id="32:5461"] [data-name="Heading 3"] p {
+    font-size: 13.5px !important;
+    line-height: 1.25 !important;
+  }
+
+  /* Ocultar descripciones largas en celular para que las 6 categorías ocupen poco espacio */
+  [data-node-id="32:5461"] [data-name="Heading 3"] + div {
+    display: none !important;
+  }
+
+  .mobile-filter-toolbar {
+    display: flex !important;
+    flex-direction: row !important;
+    flex-wrap: nowrap !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    gap: 8px !important;
+    width: 100% !important;
+    position: relative !important;
+    z-index: 60 !important;
+    overflow: visible !important;
+  }
+
+  /* Elevar el encabezado del explorador y el dropdown por encima de las tarjetas */
+  [data-node-id="32:5542"],
+  [data-node-id="32:5551"],
+  [data-node-id="32:6321"] {
+    position: relative !important;
+    z-index: 60 !important;
+    overflow: visible !important;
+  }
+
+  .mobile-filter-trigger {
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 6px !important;
+    padding: 8px 14px !important;
+    border-radius: 9999px !important;
+    background: #ffffff !important;
+    border: 1px solid rgba(23, 59, 50, 0.22) !important;
+    color: #00251d !important;
+    font-family: 'Plus Jakarta Sans', sans-serif !important;
+    font-size: 13px !important;
+    font-weight: 700 !important;
+    cursor: pointer !important;
+    box-shadow: 0 1px 3px rgba(23, 59, 50, 0.08) !important;
+    white-space: nowrap !important;
+    flex-shrink: 0 !important;
+  }
+
+  .mobile-filter-trigger-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 20px;
+    height: 20px;
+    padding: 0 6px;
+    border-radius: 9999px;
+    background: #173b32;
+    color: #ffffff;
+    font-size: 11px;
+    font-weight: 700;
+    line-height: 1;
+  }
+
+  .mobile-filter-trigger-badge.is-empty {
+    display: none;
+  }
+
+  /* Evitar solapamiento en el contenedor de Inicio en celular */
+  [data-node-id="32:5557"] {
+    display: block !important;
+    grid-template-rows: auto !important;
+    height: auto !important;
+    position: relative !important;
+    z-index: 1 !important;
+  }
+
+  /* Compactar "Ordenar por" para que quede al lado de "Filtros" en una sola fila */
+  [data-node-id="32:5551"] {
+    flex-direction: row !important;
+    align-items: center !important;
+    justify-content: flex-end !important;
+    width: auto !important;
+    max-width: calc(100% - 115px) !important;
+    padding: 4px 10px !important;
+    gap: 4px !important;
+    flex-shrink: 1 !important;
+    min-width: 0 !important;
+    filter: none !important;
+    box-shadow: 0 1px 3px rgba(23, 59, 50, 0.08) !important;
+    border: 1px solid rgba(23, 59, 50, 0.14) !important;
+  }
+
+  [data-node-id="32:5552"] {
+    display: none !important;
+  }
+
+  [data-node-id="32:5551"] .custom-select-trigger {
+    padding: 4px 10px !important;
+    font-size: 13px !important;
+    border: none !important;
+    background: transparent !important;
+  }
+
+  [data-node-id="32:5551"] .custom-select-menu,
+  [data-node-id="32:6321"] .custom-select-menu {
+    right: 0 !important;
+    left: auto !important;
+    min-width: 215px !important;
+    z-index: 999 !important;
+  }
+
+  /* Ocultar panel lateral/filtros por defecto en móvil hasta tocar "Filtros" */
+  .mobile-filter-drawer {
+    display: none !important;
+  }
+
+  /* Modal pantalla completa con secciones abiertas + scroll + botón fijo abajo */
+  .mobile-filter-drawer.is-mobile-open {
+    position: fixed !important;
+    inset: 0 !important;
+    z-index: 100000 !important;
+    display: flex !important;
+    flex-direction: column !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    height: 100dvh !important;
+    max-height: 100dvh !important;
+    background: #ffffff !important;
+    border-radius: 0 !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    box-shadow: none !important;
+    overflow: hidden !important;
+  }
+
+  /* Evitar título "Filtros / Limpiar" duplicado dentro del cuerpo del modal */
+  .mobile-filter-drawer.is-mobile-open [data-node-id="32:5560"],
+  .mobile-filter-drawer.is-mobile-open [data-node-id="32:6350"] {
+    display: none !important;
+  }
+
+  .mobile-filter-drawer.is-mobile-open > .mobile-filter-modal-header {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    padding: 16px 20px !important;
+    border-bottom: 1px solid #e5f0eb !important;
+    background: #ffffff !important;
+    flex-shrink: 0 !important;
+    width: 100% !important;
+    box-sizing: border-box !important;
+  }
+
+  .mobile-filter-modal-title {
+    font-family: 'Bricolage Grotesque', 'Plus Jakarta Sans', sans-serif;
+    font-size: 20px;
+    font-weight: 700;
+    color: #00251d;
+    margin: 0;
+  }
+
+  .mobile-filter-modal-actions {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .mobile-filter-modal-clear {
+    background: transparent;
+    border: none;
+    color: #42655b;
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    font-size: 13px;
+    font-weight: 700;
+    text-decoration: underline;
+    cursor: pointer;
+    padding: 6px 8px;
+  }
+
+  .mobile-filter-modal-close {
+    width: 36px;
+    height: 36px;
+    padding: 0;
+    border-radius: 9999px;
+    border: 1px solid #dae5e0;
+    background: #f1fcf7;
+    color: #00251d;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+
+  .mobile-filter-drawer.is-mobile-open > .mobile-filter-modal-body {
+    flex: 1 1 auto !important;
+    overflow-y: auto !important;
+    -webkit-overflow-scrolling: touch;
+    padding: 16px 20px 28px 20px !important;
+    width: 100% !important;
+    box-sizing: border-box !important;
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 16px !important;
+  }
+
+  /* Quitar padding inferior fijo del aside de Inicio dentro del modal */
+  .mobile-filter-drawer.is-mobile-open [data-node-id="32:5559"],
+  .mobile-filter-drawer.is-mobile-open [data-node-id="32:5558"] {
+    box-shadow: none !important;
+    padding: 0 !important;
+    border-radius: 0 !important;
+  }
+
+  .mobile-filter-drawer.is-mobile-open > .mobile-filter-modal-footer {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    padding: 14px 20px calc(14px + env(safe-area-inset-bottom, 0px)) 20px !important;
+    border-top: 1px solid #e5f0eb !important;
+    background: #ffffff !important;
+    flex-shrink: 0 !important;
+    width: 100% !important;
+    box-sizing: border-box !important;
+  }
+
+  .mobile-filter-modal-apply {
+    width: 100%;
+    padding: 13px 24px;
+    border-radius: 9999px;
+    border: none;
+    background: #173b32;
+    color: #ffffff;
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    font-size: 15px;
+    font-weight: 700;
+    cursor: pointer;
+    box-shadow: 0 4px 12px rgba(23, 59, 50, 0.22);
+  }
+}
+

@@ -22,7 +22,7 @@ El prototipo implementa una experiencia integral de usuario para el descubrimien
 └── pages/
     ├── explorar-cursos.html     # Pantalla 2: Explorador de cursos y filtros
     ├── academias.html           # Pantalla 3: Directorio de academias adheridas
-    ├── academia-mirgor.html     # Pantalla 4: Perfil institucional (Fundación Mirgor)
+    ├── detalle-academia.html     # Pantalla 4: Perfil institucional (Fundación Mirgor)
     ├── detalle-curso.html       # Pantalla 5: Ficha técnica y programa del curso
     ├── checkout-paso-1.html     # Pantalla 6: Wizard Checkout - Datos personales
     ├── checkout-paso-2.html     # Pantalla 7: Wizard Checkout - Método de pago

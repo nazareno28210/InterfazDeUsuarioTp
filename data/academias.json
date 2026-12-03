@@ -24,7 +24,7 @@
     "egresados": "1.240 egresados",
     "capacitacionesActivas": "6 capacitaciones con cupos",
     "ctaTexto": "Ver Cursos de la Fundación",
-    "ctaHref": "academia-mirgor.html"
+    "ctaHref": "detalle-academia.html?id=fundacion-mirgor"
   },
   {
     "id": "municipio-rio-grande",
@@ -37,7 +37,7 @@
     "icono": "assets/990afd87-83d3-4497-ad07-ac257000e5c4.svg",
     "badges": [
       { "texto": "Certificación Municipal", "tipo": "verde", "icono": "assets/953e08d7-8936-43e9-b2c1-3f5e4e487875.svg" },
-      { "texto": "Arancel Cero / Subvencionado", "tipo": "naranja", "icono": "assets/33830d9e-32dd-4bb7-8fc3-6cdedd0fd954.svg" },
+      { "texto": "Gratuito / Subvencionado", "tipo": "naranja", "icono": "assets/33830d9e-32dd-4bb7-8fc3-6cdedd0fd954.svg" },
       { "texto": "Chacra II & Margen Sur", "tipo": "gris" }
     ],
     "descripcion": "Red de formación profesional y oficios de la Secretaría de Desarrollo Económico y Ambiente. Oferta pública pensada para la rápida salida laboral, emprendimientos familiares y desarrollo de competencias digitales en jóvenes y adultos.",
@@ -51,7 +51,7 @@
     "egresados": "3.100 alumnos",
     "capacitacionesActivas": "14 talleres vigentes (Gratuitos)",
     "ctaTexto": "Ver Talleres Municipales",
-    "ctaHref": "explorar-cursos.html?academia=municipio-rio-grande"
+    "ctaHref": "detalle-academia.html?id=municipio-rio-grande"
   },
   {
     "id": "samsung-innovation-campus",
@@ -78,7 +78,7 @@
     "egresados": "420 egresados fueguinos",
     "capacitacionesActivas": "3 convocatorias anuales",
     "ctaTexto": "Ver Convocatorias Samsung",
-    "ctaHref": "explorar-cursos.html?academia=samsung-innovation-campus"
+    "ctaHref": "detalle-academia.html?id=samsung-innovation-campus"
   },
   {
     "id": "utn-frrg",
@@ -105,7 +105,7 @@
     "egresados": "2.450 graduados",
     "capacitacionesActivas": "8 diplomaturas activas",
     "ctaTexto": "Ver Oferta UTN FRRG",
-    "ctaHref": "explorar-cursos.html?academia=utn-frrg"
+    "ctaHref": "detalle-academia.html?id=utn-frrg"
   },
   {
     "id": "uces-tdf",
@@ -118,7 +118,7 @@
     "icono": "assets/ac9ff71d-0349-41fb-83f8-17ab1ad030e0.svg",
     "badges": [
       { "texto": "Institución Universitaria", "tipo": "verde", "icono": "assets/953e08d7-8936-43e9-b2c1-3f5e4e487875.svg" },
-      { "texto": "Zona Franca y Ley 19.640", "tipo": "gris" }
+      { "texto": "Comercio Regional TDF", "tipo": "gris" }
     ],
     "descripcion": "Programas ejecutivos, talleres prácticos y diplomaturas orientadas al desarrollo de negocios pymes, comercio en zona aduanera especial, gestión del talento humano y contabilidad impositiva fueguina.",
     "especialidades": [
@@ -131,7 +131,7 @@
     "egresados": "890 profesionales",
     "capacitacionesActivas": "5 workshops y diplomaturas",
     "ctaTexto": "Ver Cursos UCES",
-    "ctaHref": "explorar-cursos.html?academia=uces-tdf"
+    "ctaHref": "detalle-academia.html?id=uces-tdf"
   },
   {
     "id": "escuela-gastronomia",
@@ -157,6 +157,6 @@
     "egresados": "640 egresados",
     "capacitacionesActivas": "5 cursos activos con prácticas",
     "ctaTexto": "Ver Cursos Gastronómicos",
-    "ctaHref": "explorar-cursos.html?filtro=gastronomia"
+    "ctaHref": "detalle-academia.html?id=escuela-gastronomia"
   }
 ]
