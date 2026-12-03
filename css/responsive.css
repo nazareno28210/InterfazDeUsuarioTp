@@ -1119,5 +1119,140 @@
     white-space: normal !important;
     word-break: break-word !important;
   }
+
+  /* Detalle de Academia (móvil): diseño compacto y limpio sin saturación */
+  [data-page="detalle-academia.html"] [data-node-id="39:7641"] {
+    padding: 12px 16px !important;
+    gap: 18px !important;
+  }
+
+  [data-page="detalle-academia.html"] [data-node-id="39:7642"] {
+    flex-wrap: nowrap !important;
+    overflow: hidden !important;
+    gap: 6px !important;
+  }
+
+  [data-page="detalle-academia.html"] [data-node-id="39:7654"] {
+    min-width: 0 !important;
+    max-width: 100% !important;
+    overflow: hidden !important;
+  }
+
+  [data-page="detalle-academia.html"] [data-node-id="39:7656"],
+  [data-page="detalle-academia.html"] [data-node-id="39:7656"] p {
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+    white-space: nowrap !important;
+    font-size: 12px !important;
+  }
+
+  [data-page="detalle-academia.html"] [data-node-id="39:7657"] {
+    border-radius: 28px !important;
+  }
+
+  [data-page="detalle-academia.html"] [data-node-id="39:7658"] {
+    height: 128px !important;
+    margin-bottom: -36px !important;
+  }
+
+  [data-page="detalle-academia.html"] [data-node-id="39:7661"] {
+    left: 14px !important;
+    right: 14px !important;
+    top: 14px !important;
+    gap: 6px !important;
+  }
+
+  [data-page="detalle-academia.html"] [data-node-id="39:7670"] {
+    padding: 0 18px 20px 18px !important;
+    gap: 16px !important;
+  }
+
+  [data-page="detalle-academia.html"] [data-node-id="39:7671"],
+  [data-page="detalle-academia.html"] [data-node-id="39:7672"] {
+    gap: 12px !important;
+    align-items: flex-start !important;
+  }
+
+  [data-page="detalle-academia.html"] [data-node-id="39:7673"] {
+    width: 68px !important;
+    height: 68px !important;
+    padding: 6px !important;
+    border-radius: 20px !important;
+  }
+
+  [data-page="detalle-academia.html"] [data-node-id="39:7674"] {
+    width: 68px !important;
+    height: 68px !important;
+    border-radius: 20px !important;
+  }
+
+  [data-page="detalle-academia.html"] [data-node-id="39:7675"] {
+    padding: 8px 4px !important;
+    border-radius: 14px !important;
+  }
+
+  [data-page="detalle-academia.html"] [data-node-id="39:7677"] p {
+    font-size: 18px !important;
+    line-height: 22px !important;
+  }
+
+  [data-page="detalle-academia.html"] [data-node-id="39:7679"] p {
+    font-size: 7.5px !important;
+    line-height: 9px !important;
+  }
+
+  [data-page="detalle-academia.html"] [data-node-id="39:7680"],
+  [data-page="detalle-academia.html"] [data-node-id="39:7681"] {
+    width: 20px !important;
+    height: 20px !important;
+  }
+
+  [data-page="detalle-academia.html"] [data-node-id="39:7688"] p {
+    font-size: 10px !important;
+    line-height: 13px !important;
+  }
+
+  [data-page="detalle-academia.html"] [data-node-id="39:7690"] p {
+    font-size: 21px !important;
+    line-height: 26px !important;
+  }
+
+  [data-page="detalle-academia.html"] [data-node-id="39:7692"] p {
+    font-size: 13px !important;
+    line-height: 18px !important;
+  }
+
+  [data-page="detalle-academia.html"] [data-node-id="39:7693"],
+  [data-page="detalle-academia.html"] [data-node-id="39:7698"] {
+    width: 100% !important;
+    justify-content: center !important;
+  }
+
+  [data-page="detalle-academia.html"] [data-node-id="39:7704"] {
+    gap: 14px !important;
+    padding-top: 0 !important;
+  }
+
+  [data-page="detalle-academia.html"] [data-node-id="39:7707"] p {
+    font-size: 14px !important;
+    line-height: 21px !important;
+  }
+
+  /* Quitar repetición redundante del nombre y punto huérfano en móvil */
+  [data-page="detalle-academia.html"] [data-node-id="39:7709"],
+  [data-page="detalle-academia.html"] [data-node-id="39:7714"] {
+    display: none !important;
+  }
+
+  [data-page="detalle-academia.html"] [data-node-id="39:7720"] p {
+    font-size: 13px !important;
+    line-height: 18px !important;
+  }
+
+  [data-page="detalle-academia.html"] [data-node-id="39:7721"] {
+    padding: 16px !important;
+    border-radius: 20px !important;
+    gap: 8px !important;
+  }
 }
 
