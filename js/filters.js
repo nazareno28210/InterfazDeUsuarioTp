@@ -244,7 +244,7 @@
     // Actualizar contadores reales del sidebar para Ciudad e Institución
     function updateSidebarCounters() {
       const countNodes = [
-        { id: '32:6369', fn: (c) => c.ciudad === 'Río Grande' },
+        { id: '32:6368', fn: (c) => c.ciudad === 'Río Grande' },
         { id: '32:6376', fn: (c) => c.ciudad === 'Ushuaia' },
         { id: '32:6383', fn: (c) => c.ciudad === 'Tolhuin' },
         { id: '32:6390', fn: (c) => c.ciudad === '100% Online sincrónico' },

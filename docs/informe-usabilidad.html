@@ -114,6 +114,40 @@
       color: #d1e7df;
     }
     .cover-meta b { color: #ffffff; }
+    .cover-meta a {
+      color: #ffdcbd;
+      text-decoration: underline;
+      word-break: break-all;
+    }
+    .links-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      margin: 10px 0 16px 0;
+    }
+    .link-card {
+      background: #f4fbf8;
+      border: 1px solid #d4e5dc;
+      border-radius: 12px;
+      padding: 10px 13px;
+      break-inside: avoid;
+      page-break-inside: avoid;
+    }
+    .link-card-label {
+      font-size: 8pt;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      color: #42655b;
+      margin-bottom: 3px;
+    }
+    .link-card a {
+      font-size: 8.8pt;
+      font-weight: 700;
+      color: #00251d;
+      text-decoration: underline;
+      word-break: break-all;
+    }
 
     /* Secciones */
     h1.sec-title {
@@ -378,16 +412,34 @@
     </div>
 
     <div class="cover-meta">
-      <div><b>Plataforma evaluada:</b> capacitados.ar (GitHub Pages)</div>
-      <div><b>Repositorio:</b> github.com/nazareno28210/InterfazDeUsuarioTp</div>
-      <div><b>Fecha de relevamiento:</b> 3 de diciembre de 2026</div>
-      <div><b>Alcance funcional:</b> 16 cursos · 6 academias · Flujos pago y gratuito</div>
+      <div><b>GitHub Pages (Web en vivo):</b><br><a href="https://nazareno28210.github.io/InterfazDeUsuarioTp/">https://nazareno28210.github.io/InterfazDeUsuarioTp/</a></div>
+      <div><b>Repositorio GitHub:</b><br><a href="https://github.com/nazareno28210/InterfazDeUsuarioTp">https://github.com/nazareno28210/InterfazDeUsuarioTp</a></div>
+      <div><b>Diseño en Figma (12 pantallas):</b><br><a href="https://www.figma.com/design/OxIsXs7trGVPeXxeW3CE8d">https://www.figma.com/design/OxIsXs7trGVPeXxeW3CE8d</a></div>
+      <div><b>Prototipo de Figma:</b><br><a href="https://www.figma.com/proto/OxIsXs7trGVPeXxeW3CE8d">https://www.figma.com/proto/OxIsXs7trGVPeXxeW3CE8d</a></div>
     </div>
   </section>
 
   <!-- ==================== SECCIÓN 1: RESUMEN Y HEURÍSTICAS ==================== -->
   <section>
-    <h1 class="sec-title"><span class="sec-num">01</span>Contexto del Sistema y Decisiones de Diseño</h1>
+    <h1 class="sec-title"><span class="sec-num">01</span>Contexto del Sistema, Enlaces y Decisiones de Diseño</h1>
+    <div class="links-grid">
+      <div class="link-card">
+        <div class="link-card-label">Aplicación Publicada (GitHub Pages)</div>
+        <a href="https://nazareno28210.github.io/InterfazDeUsuarioTp/">https://nazareno28210.github.io/InterfazDeUsuarioTp/</a>
+      </div>
+      <div class="link-card">
+        <div class="link-card-label">Repositorio de Código (GitHub)</div>
+        <a href="https://github.com/nazareno28210/InterfazDeUsuarioTp">https://github.com/nazareno28210/InterfazDeUsuarioTp</a>
+      </div>
+      <div class="link-card">
+        <div class="link-card-label">Archivo de Diseño en Figma</div>
+        <a href="https://www.figma.com/design/OxIsXs7trGVPeXxeW3CE8d">https://www.figma.com/design/OxIsXs7trGVPeXxeW3CE8d</a>
+      </div>
+      <div class="link-card">
+        <div class="link-card-label">Prototipo Interactivo en Figma</div>
+        <a href="https://www.figma.com/proto/OxIsXs7trGVPeXxeW3CE8d">https://www.figma.com/proto/OxIsXs7trGVPeXxeW3CE8d</a>
+      </div>
+    </div>
     <p>
       <strong>capacitados.ar</strong> es una aplicación web estática y responsive diseñada para centralizar la oferta de formación técnica, universitaria, municipal y de oficios en Tierra del Fuego. El sistema desacopla la capa de presentación (HTML5/CSS3 modular) de los datos (<code>data/cursos.json</code>, <code>data/academias.json</code> y respaldo local <code>data/fallback-data.js</code>), permitiendo filtrado dinámico en tiempo real, paginación real (6 cursos por página), páginas de detalle de curso y academia generadas dinámicamente por URL (<code>?id=...</code>), y dos flujos diferenciados de matriculación: <strong>checkout en 3 pasos</strong> para cursos pagos (Tarjeta, Mercado Pago y Transferencia) e <strong>inscripción simplificada en 2 pasos</strong> para cursos gratuitos.
     </p>
@@ -701,6 +753,12 @@
           <td><b>Claridad de cierre de operación</b> (U1, U6, U10)</td>
           <td>Incorporación de un <strong>cartel modal de Operación Confirmada</strong> al completar la inscripción (tanto paga como gratuita) y actualización del mensaje de confirmación indicando explícitamente que al correo registrado llegarán los horarios, accesos y pasos para proseguir con la cursada. Actualización de todas las fechas a <strong>Marzo 2027</strong> en adelante.</td>
           <td><code>js/checkout.js</code>, <code>confirmacion.html</code>, <code>confirmacion-gratuita.html</code>, <code>data/cursos.json</code></td>
+          <td><span class="badge-ok">Aplicada</span></td>
+        </tr>
+        <tr>
+          <td><b>Pruebas intensivas móviles y validación de formularios</b> (Auditoría post-encuesta)</td>
+          <td>Validación estricta de vencimiento de tarjeta (<code>MM/AA</code> bloqueando meses &gt;12 y tarjetas vencidas), ocultamiento efectivo de campos CVV/Vencimiento al elegir QR o Transferencia, reordenamiento móvil subiendo la tarjeta de inscripción en detalle de curso y el Resumen de Orden en todo el checkout, ajuste responsive de tarjeta de crédito y buscador móvil, dropdowns custom en todos los <code>&lt;select&gt;</code>, hover independiente en confirmación (sin botón de Aula Virtual), eliminación del botón redundante <em>Mostrar/Ocultar filtros</em> y chips dinámicos agrupados con botón <code>×</code> para todos los filtros activos.</td>
+          <td><code>app.js</code>, <code>js/checkout.js</code>, <code>js/filters.js</code>, <code>css/components.css</code>, <code>css/responsive.css</code>, <code>confirmacion.html</code></td>
           <td><span class="badge-ok">Aplicada</span></td>
         </tr>
       </tbody>
