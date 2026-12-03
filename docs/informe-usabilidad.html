@@ -1,0 +1,743 @@
+<!DOCTYPE html>
+<html lang="es-AR">
+<head>
+  <meta charset="UTF-8">
+  <title>Informe Técnico de Usabilidad — capacitados.ar</title>
+  <style>
+    @page {
+      size: A4;
+      margin: 16mm 15mm 18mm 15mm;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, Arial, sans-serif;
+      color: #141e1b;
+      background: #ffffff;
+      font-size: 10.2pt;
+      line-height: 1.5;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+
+    /* Portada */
+    .cover {
+      min-height: 255mm;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      background: linear-gradient(160deg, #00251d 0%, #173b32 62%, #204d42 100%);
+      color: #f1fcf7;
+      border-radius: 18px;
+      padding: 36px 38px;
+      page-break-after: always;
+    }
+    .cover-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid rgba(196,235,222,0.22);
+      padding-bottom: 16px;
+    }
+    .brand {
+      font-size: 22pt;
+      font-weight: 800;
+      letter-spacing: -0.5px;
+    }
+    .brand span { color: #ffb86e; }
+    .cover-pill {
+      background: rgba(255,184,110,0.18);
+      border: 1px solid #ffb86e;
+      color: #ffdcbd;
+      font-size: 8.5pt;
+      font-weight: 700;
+      letter-spacing: 0.7px;
+      text-transform: uppercase;
+      padding: 5px 12px;
+      border-radius: 999px;
+    }
+    .cover-main {
+      margin: auto 0;
+      padding: 32px 0;
+    }
+    .cover-kicker {
+      color: #ffb86e;
+      font-size: 9.5pt;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      margin-bottom: 12px;
+    }
+    .cover-title {
+      font-size: 28pt;
+      font-weight: 800;
+      line-height: 1.15;
+      letter-spacing: -0.6px;
+      margin-bottom: 16px;
+      color: #ffffff;
+    }
+    .cover-sub {
+      font-size: 12pt;
+      color: #d1e7df;
+      max-width: 520px;
+      line-height: 1.55;
+      margin-bottom: 28px;
+    }
+    .cover-highlights {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+    }
+    .cover-stat {
+      background: rgba(241,252,247,0.08);
+      border: 1px solid rgba(196,235,222,0.18);
+      border-radius: 14px;
+      padding: 14px 16px;
+    }
+    .cover-stat strong {
+      display: block;
+      font-size: 18pt;
+      color: #ffb86e;
+      line-height: 1.1;
+      margin-bottom: 4px;
+    }
+    .cover-stat span {
+      font-size: 8.5pt;
+      color: #d1e7df;
+    }
+    .cover-meta {
+      border-top: 1px solid rgba(196,235,222,0.22);
+      padding-top: 16px;
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px 24px;
+      font-size: 9pt;
+      color: #d1e7df;
+    }
+    .cover-meta b { color: #ffffff; }
+
+    /* Secciones */
+    h1.sec-title {
+      font-size: 16.5pt;
+      font-weight: 800;
+      color: #00251d;
+      border-bottom: 2.5px solid #173b32;
+      padding-bottom: 6px;
+      margin: 0 0 14px 0;
+      letter-spacing: -0.3px;
+    }
+    .sec-num {
+      display: inline-block;
+      background: #173b32;
+      color: #ffffff;
+      font-size: 9pt;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+      margin-right: 8px;
+      vertical-align: 2px;
+    }
+    h2 {
+      font-size: 12pt;
+      font-weight: 700;
+      color: #173b32;
+      margin: 16px 0 8px 0;
+    }
+    h3 {
+      font-size: 10.5pt;
+      font-weight: 700;
+      color: #00251d;
+      margin: 10px 0 4px 0;
+    }
+    p { margin-bottom: 8px; color: #26332f; }
+    ul { margin: 4px 0 10px 18px; color: #26332f; }
+    li { margin-bottom: 4px; }
+    .page-break { page-break-before: always; }
+    .avoid-break { break-inside: avoid; page-break-inside: avoid; }
+
+    /* Cajas y cards */
+    .callout {
+      background: #f1fcf7;
+      border-left: 4px solid #173b32;
+      border-radius: 0 10px 10px 0;
+      padding: 11px 14px;
+      margin: 10px 0 14px 0;
+      font-size: 9.6pt;
+    }
+    .callout strong { color: #00251d; }
+
+    /* Grid KPI */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+      margin: 12px 0 16px 0;
+    }
+    .kpi-card {
+      background: #f4fbf8;
+      border: 1px solid #d4e5dc;
+      border-radius: 12px;
+      padding: 12px;
+      text-align: center;
+    }
+    .kpi-val {
+      font-size: 18pt;
+      font-weight: 800;
+      color: #00251d;
+      line-height: 1.1;
+    }
+    .kpi-lbl {
+      font-size: 8.2pt;
+      font-weight: 600;
+      color: #42655b;
+      margin-top: 4px;
+    }
+
+    /* Heurísticas */
+    .heuristic-card {
+      border: 1px solid #d9e6dc;
+      border-radius: 12px;
+      padding: 10px 13px;
+      margin-bottom: 9px;
+      background: #ffffff;
+      break-inside: avoid;
+      page-break-inside: avoid;
+    }
+    .h-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 4px;
+    }
+    .h-title {
+      font-weight: 800;
+      color: #00251d;
+      font-size: 10.2pt;
+    }
+    .h-tag {
+      font-size: 7.8pt;
+      font-weight: 700;
+      background: #e5f0eb;
+      color: #173b32;
+      padding: 2px 8px;
+      border-radius: 999px;
+    }
+    .h-desc {
+      font-size: 9.3pt;
+      color: #2f3d38;
+      margin: 0;
+    }
+
+    /* Capturas */
+    .shot-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+      margin: 10px 0 14px 0;
+    }
+    .shot-card {
+      border: 1px solid #d9e6dc;
+      border-radius: 12px;
+      overflow: hidden;
+      background: #fafdfb;
+      break-inside: avoid;
+      page-break-inside: avoid;
+    }
+    .shot-card img {
+      width: 100%;
+      height: 155px;
+      object-fit: cover;
+      object-position: top center;
+      display: block;
+      border-bottom: 1px solid #e4efe9;
+    }
+    .shot-card.mobile-card img {
+      object-fit: contain;
+      background: #eef6f2;
+      height: 185px;
+    }
+    .shot-cap {
+      padding: 7px 10px;
+      font-size: 8.3pt;
+      color: #3a4a44;
+    }
+    .shot-cap b { color: #00251d; }
+
+    /* Tablas */
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 8px 0 14px 0;
+      font-size: 8.4pt;
+    }
+    th {
+      background: #173b32;
+      color: #ffffff;
+      text-align: left;
+      padding: 6px 7px;
+      font-weight: 700;
+    }
+    td {
+      border-bottom: 1px solid #dfeae4;
+      padding: 5.5px 7px;
+      vertical-align: top;
+      color: #202d29;
+    }
+    tr:nth-child(even) td { background: #f8fcf9; }
+    .badge-ok {
+      display: inline-block;
+      background: #d9f2e4;
+      color: #0e5232;
+      font-weight: 700;
+      font-size: 7.5pt;
+      padding: 2px 7px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+    .badge-warn {
+      display: inline-block;
+      background: #ffedd5;
+      color: #9a3412;
+      font-weight: 700;
+      font-size: 7.5pt;
+      padding: 2px 7px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+    .badge-skip {
+      display: inline-block;
+      background: #e2e8f0;
+      color: #334155;
+      font-weight: 700;
+      font-size: 7.5pt;
+      padding: 2px 7px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    /* Gráficos SVG */
+    .chart-box {
+      border: 1px solid #d9e6dc;
+      border-radius: 12px;
+      padding: 12px 14px;
+      background: #fafdfb;
+      margin: 10px 0 14px 0;
+      break-inside: avoid;
+      page-break-inside: avoid;
+    }
+    .chart-title {
+      font-size: 9.5pt;
+      font-weight: 700;
+      color: #00251d;
+      margin-bottom: 8px;
+    }
+    .two-col {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+    .footer-note {
+      margin-top: 18px;
+      padding-top: 10px;
+      border-top: 1px solid #d9e6dc;
+      font-size: 8.2pt;
+      color: #556159;
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ==================== PORTADA ==================== -->
+  <section class="cover">
+    <div class="cover-top">
+      <div class="brand">capacitados<span>.ar</span></div>
+      <div class="cover-pill">Informe Técnico · Validación de Usabilidad</div>
+    </div>
+
+    <div class="cover-main">
+      <div class="cover-kicker">Trabajo Práctico Integrador · Diseño de Interfaces de Usuario</div>
+      <h1 class="cover-title">Análisis Heurístico, Validación con Usuarios e Iteración de Diseño</h1>
+      <p class="cover-sub">
+        Documentación técnica de respaldo de la plataforma web <strong>capacitados.ar</strong> — catálogo regional de cursos, talleres y academias de Tierra del Fuego (Río Grande, Ushuaia y Tolhuin). Incluye evaluación completa de las 10 heurísticas de Jakob Nielsen con evidencia visual, tabulación de encuesta a 10 usuarios reales y registro de correcciones e iteraciones aplicadas.
+      </p>
+
+      <div class="cover-highlights">
+        <div class="cover-stat">
+          <strong>4,30 / 5</strong>
+          <span>Promedio general de satisfacción (Claridad, Navegación y Estética)</span>
+        </div>
+        <div class="cover-stat">
+          <strong>100%</strong>
+          <span>Tasa de finalización de tarea principal (80% sin ninguna fricción)</span>
+        </div>
+        <div class="cover-stat">
+          <strong>10 usuarios</strong>
+          <span>Pruebas reales en producción (90% móvil · 10% escritorio)</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="cover-meta">
+      <div><b>Plataforma evaluada:</b> capacitados.ar (GitHub Pages)</div>
+      <div><b>Repositorio:</b> github.com/nazareno28210/InterfazDeUsuarioTp</div>
+      <div><b>Fecha de relevamiento:</b> 3 de diciembre de 2026</div>
+      <div><b>Alcance funcional:</b> 16 cursos · 6 academias · Flujos pago y gratuito</div>
+    </div>
+  </section>
+
+  <!-- ==================== SECCIÓN 1: RESUMEN Y HEURÍSTICAS ==================== -->
+  <section>
+    <h1 class="sec-title"><span class="sec-num">01</span>Contexto del Sistema y Decisiones de Diseño</h1>
+    <p>
+      <strong>capacitados.ar</strong> es una aplicación web estática y responsive diseñada para centralizar la oferta de formación técnica, universitaria, municipal y de oficios en Tierra del Fuego. El sistema desacopla la capa de presentación (HTML5/CSS3 modular) de los datos (<code>data/cursos.json</code>, <code>data/academias.json</code> y respaldo local <code>data/fallback-data.js</code>), permitiendo filtrado dinámico en tiempo real, paginación real (6 cursos por página), páginas de detalle de curso y academia generadas dinámicamente por URL (<code>?id=...</code>), y dos flujos diferenciados de matriculación: <strong>checkout en 3 pasos</strong> para cursos pagos (Tarjeta, Mercado Pago y Transferencia) e <strong>inscripción simplificada en 2 pasos</strong> para cursos gratuitos.
+    </p>
+    <div class="callout">
+      <strong>Criterio rector de interfaz:</strong> Se priorizó una paleta institucional de alto contraste (verde bosque <code>#00251d</code> / <code>#173b32</code>, fondos menta suaves <code>#f1fcf7</code> y acentos cálidos <code>#d29049</code>) combinada con tipografía legible (<em>Bricolage Grotesque</em> para títulos y <em>Plus Jakarta Sans</em> para lectura y formularios), buscando transmitir confianza institucional sin sobrecargar visualmente las vistas móviles.
+    </div>
+
+    <h1 class="sec-title" style="margin-top:18px;"><span class="sec-num">02</span>Análisis Completo de Heurísticas de Jakob Nielsen</h1>
+    <p>A continuación se justifican las decisiones de diseño implementadas en la interfaz a partir de las 10 heurísticas de usabilidad de Jakob Nielsen:</p>
+
+    <div class="heuristic-card">
+      <div class="h-head"><span class="h-title">1. Visibilidad del estado del sistema</span><span class="h-tag">Wizard · Contadores · Modal</span></div>
+      <p class="h-desc">El usuario sabe en todo momento dónde se encuentra y qué ocurrió: los flujos de inscripción muestran un indicador progresivo de pasos (Paso 1 → 2 → 3 o Datos → Confirmación), el buscador y los filtros actualizan el contador en vivo (<em>"Mostrando X de 16 cursos"</em> y botón móvil <em>"Ver X resultados"</em>), los cupos disponibles se visualizan con barra de progreso y, al finalizar la matrícula, un cartel modal de <strong>Operación Confirmada</strong> informa el éxito y el envío de horarios al correo antes de emitir la constancia.</p>
+    </div>
+
+    <div class="heuristic-card">
+      <div class="h-head"><span class="h-title">2. Relación entre el sistema y el mundo real</span><span class="h-tag">Lenguaje regional TDF</span></div>
+      <p class="h-desc">Se emplea vocabulario cotidiano y familiar para estudiantes fueguinos (<em>Río Grande, Ushuaia, Tolhuin, Margen Sur, Presencial, Híbrido, Online en vivo, Pago único, Beca 100%</em>). A partir de la revisión, se eliminaron tecnicismos redundantes o burocráticos como la palabra <em>"arancel"</em> junto a montos ya expresados en pesos y referencias legales innecesarias (<em>"Ley 19.640"</em>).</p>
+    </div>
+
+    <div class="heuristic-card">
+      <div class="h-head"><span class="h-title">3. Control y libertad del usuario</span><span class="h-tag">Edición · Cancelación · Limpiar</span></div>
+      <p class="h-desc">En cada etapa del proceso el usuario puede retroceder sin perder datos (guardados en <code>sessionStorage</code>), usar botones explícitos de <em>"Modificar datos"</em> o <em>"Modificar pago"</em> desde el Paso 3, cancelar el checkout mediante un modal de confirmación dedicado (<code>cancelacion.html</code>) o restablecer todos los filtros con un solo clic (<em>"Limpiar"</em>).</p>
+    </div>
+
+    <div class="heuristic-card">
+      <div class="h-head"><span class="h-title">4. Consistencia y estándares</span><span class="h-tag">Design System · Patrones</span></div>
+      <p class="h-desc">Todas las pantallas comparten encabezado, navegación, sistema de tarjetas con altura uniforme, un único badge de modalidad de alto contraste (fondo blanco con borde oscuro sobre imagen), iniciales circulares para las academias responsables y botones primarios redondeados (<code>rounded-full</code>) en verde institucional.</p>
+    </div>
+
+    <div class="heuristic-card">
+      <div class="h-head"><span class="h-title">5. Prevención de errores</span><span class="h-tag">Validación · Flujo bifurcado</span></div>
+      <p class="h-desc">Los cursos con precio <code>$0</code> se derivan automáticamente a <code>inscripcion-gratuita.html</code>, evitando que el alumno ingrese datos de tarjeta innecesariamente. En formularios se aplican máscaras automáticas (DNI, tarjeta, vencimiento, CVV), bloqueos de doble pago una vez acreditado y deshabilitación de envíos inválidos.</p>
+    </div>
+
+    <div class="heuristic-card">
+      <div class="h-head"><span class="h-title">6. Reconocimiento antes que recuerdo</span><span class="h-tag">Resúmenes visibles · Chips</span></div>
+      <p class="h-desc">El usuario nunca debe memorizar información de pasos previos: durante todo el checkout permanece visible una tarjeta lateral con el curso elegido, academia, cohorte, duración y monto actualizado en vivo; en los filtros activos se muestran chips y un badge numérico con la cantidad de criterios aplicados.</p>
+    </div>
+
+    <div class="heuristic-card">
+      <div class="h-head"><span class="h-title">7. Flexibilidad y eficiencia de uso</span><span class="h-tag">Atajos · Drawer móvil</span></div>
+      <p class="h-desc">Los usuarios nuevos pueden explorar por categorías visuales o academias, mientras que los usuarios decididos disponen de búsqueda instantánea, filtros combinables (modalidad, duración, nivel, precio), ordenamiento rápido (<em>Más populares, Menor precio, Mayor valoración</em>) y un modal de filtros a pantalla completa en celulares.</p>
+    </div>
+
+    <div class="heuristic-card">
+      <div class="h-head"><span class="h-title">8. Diseño estético y minimalista</span><span class="h-tag">Limpieza visual</span></div>
+      <p class="h-desc">Se eliminaron afirmaciones no respaldadas (sellos artificiales de encriptación, convenios ficticios), botones de marcadores sin uso, fotos de docentes ajenas a la institución y bloques informativos redundantes en la pantalla de confirmación (colectivos, mapa estático y avisos repetidos), dejando solo información accionable.</p>
+    </div>
+
+    <div class="heuristic-card">
+      <div class="h-head"><span class="h-title">9. Ayuda a reconocer, diagnosticar y recuperarse de errores</span><span class="h-tag">Mensajes inline claros</span></div>
+      <p class="h-desc">Cuando un campo (nombre completo, DNI, email, CVV, cupón o aceptación de términos) no cumple el formato esperado, se despliega un mensaje descriptivo en lenguaje natural justo debajo del campo afectado sin aplastar ni bloquear el input, indicando exactamente cómo corregirlo.</p>
+    </div>
+
+    <div class="heuristic-card">
+      <div class="h-head"><span class="h-title">10. Ayuda y documentación</span><span class="h-tag">Temario · Constancia PDF</span></div>
+      <p class="h-desc">Cada curso ofrece un <em>Programa de Estudio Detallado</em> desplegable por módulos, sección de qué incluye la formación, guía paso a paso para transferencias bancarias, aclaración explícita de que los horarios y accesos llegan al correo tras inscribirse, y descarga inmediata de constancia/comprobante imprimible.</p>
+    </div>
+  </section>
+
+  <!-- ==================== EVIDENCIA VISUAL ==================== -->
+  <section class="page-break">
+    <h1 class="sec-title"><span class="sec-num">2.1</span>Evidencia Visual del Sistema (Capturas Reales)</h1>
+    <p>Capturas obtenidas directamente de la aplicación web en ejecución en escritorio (1366px) y dispositivo móvil (390px), evidenciando la aplicación de las heurísticas analizadas:</p>
+
+    <div class="shot-grid">
+      <div class="shot-card">
+        <img src="screenshots/01-home-desktop.png" alt="Inicio escritorio">
+        <div class="shot-cap"><b>Fig. 1 — Inicio (Escritorio):</b> Jerarquía clara, buscador principal, categorías y métricas regionales compactas (Heurísticas #2, #4 y #8).</div>
+      </div>
+      <div class="shot-card mobile-card">
+        <img src="screenshots/02-home-mobile.png" alt="Inicio móvil">
+        <div class="shot-cap"><b>Fig. 2 — Inicio (Móvil 390px):</b> Adaptación responsive con métricas en grilla 2×2 no invasiva y controles táctiles accesibles (Heurística #7).</div>
+      </div>
+      <div class="shot-card">
+        <img src="screenshots/03-explorar-desktop.png" alt="Explorador de cursos">
+        <div class="shot-cap"><b>Fig. 3 — Explorador de Cursos:</b> Filtros combinables, badges de modalidad en fondo blanco de alto contraste y paginación dinámica (Heurísticas #1 y #6).</div>
+      </div>
+      <div class="shot-card">
+        <img src="screenshots/04-detalle-curso.png" alt="Detalle de curso">
+        <div class="shot-cap"><b>Fig. 4 — Detalle de Curso:</b> Información estructurada de academia, fechas 2027, cupos y temario modular claro (Heurísticas #6 y #10).</div>
+      </div>
+      <div class="shot-card">
+        <img src="screenshots/05-inscripcion-gratuita.png" alt="Inscripción gratuita">
+        <div class="shot-cap"><b>Fig. 5 — Inscripción Gratuita (2 pasos):</b> Flujo simplificado exclusivo para cursos becados sin solicitar datos de pago (Heurística #5).</div>
+      </div>
+      <div class="shot-card">
+        <img src="screenshots/06-checkout-paso3.png" alt="Checkout Paso 3">
+        <div class="shot-cap"><b>Fig. 6 — Revisión Final (Paso 3):</b> Tarjetas limpias de Titular, Medio de Pago y resumen lateral sin solapamientos ni fotos ajenas (Heurísticas #1, #3 y #4).</div>
+      </div>
+    </div>
+
+    <div class="shot-card avoid-break" style="max-width:68%;margin:0 auto;">
+      <img src="screenshots/07-confirmacion.png" alt="Pantalla de confirmación" style="height:175px;">
+      <div class="shot-cap"><b>Fig. 7 — Confirmación de Inscripción:</b> Aviso explícito de envío de horarios y accesos al correo, código QR, Resumen de Facturación alineado y descarga de constancia oficial (Heurísticas #1, #8 y #10).</div>
+    </div>
+  </section>
+
+  <!-- ==================== SECCIÓN 3: ENCUESTA DE USABILIDAD ==================== -->
+  <section class="page-break">
+    <h1 class="sec-title"><span class="sec-num">03</span>Encuesta de Usabilidad a Usuarios (N = 10)</h1>
+    <p>
+      Una vez publicada la plataforma en GitHub Pages, se compartió el enlace con <strong>10 personas externas</strong> para que navegaran el sitio, buscaran un curso de su interés y completaran el flujo de inscripción, evaluando cinco dimensiones clave mediante Google Forms el 3 de diciembre de 2026.
+    </p>
+
+    <div class="kpi-grid">
+      <div class="kpi-card">
+        <div class="kpi-val">4,10 / 5</div>
+        <div class="kpi-lbl">Claridad de uso</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-val">4,50 / 5</div>
+        <div class="kpi-lbl">Navegación y filtros</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-val">4,30 / 5</div>
+        <div class="kpi-lbl">Estética y confianza</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-val">80% / 100%</div>
+        <div class="kpi-lbl">Éxito sin trabas / Total</div>
+      </div>
+    </div>
+
+    <div class="two-col">
+      <!-- Gráfico 1: Promedios por criterio -->
+      <div class="chart-box">
+        <div class="chart-title">Puntaje promedio por dimensión (Escala 1 a 5)</div>
+        <svg viewBox="0 0 320 135" width="100%" height="125" xmlns="http://www.w3.org/2000/svg">
+          <g font-family="Segoe UI, Arial" font-size="10" fill="#141e1b">
+            <text x="0" y="20" font-weight="600">Navegación y filtros</text>
+            <rect x="0" y="26" width="260" height="14" rx="7" fill="#e5f0eb"/>
+            <rect x="0" y="26" width="234" height="14" rx="7" fill="#173b32"/>
+            <text x="268" y="37" font-weight="700" fill="#00251d">4,50</text>
+
+            <text x="0" y="60" font-weight="600">Estética y confianza</text>
+            <rect x="0" y="66" width="260" height="14" rx="7" fill="#e5f0eb"/>
+            <rect x="0" y="66" width="223.6" height="14" rx="7" fill="#2c6657"/>
+            <text x="268" y="77" font-weight="700" fill="#00251d">4,30</text>
+
+            <text x="0" y="100" font-weight="600">Claridad de uso</text>
+            <rect x="0" y="106" width="260" height="14" rx="7" fill="#e5f0eb"/>
+            <rect x="0" y="106" width="213.2" height="14" rx="7" fill="#d29049"/>
+            <text x="268" y="117" font-weight="700" fill="#00251d">4,10</text>
+          </g>
+        </svg>
+      </div>
+
+      <!-- Gráfico 2: Indicadores categóricos -->
+      <div class="chart-box">
+        <div class="chart-title">Resultados clave de ejecución y adaptación (N = 10)</div>
+        <svg viewBox="0 0 320 135" width="100%" height="125" xmlns="http://www.w3.org/2000/svg">
+          <g font-family="Segoe UI, Arial" font-size="9.5" fill="#141e1b">
+            <text x="0" y="18" font-weight="600">Dispositivo: Celular (90%) vs. PC (10%)</text>
+            <rect x="0" y="24" width="234" height="14" rx="4" fill="#173b32"/>
+            <rect x="236" y="24" width="26" height="14" rx="4" fill="#d29049"/>
+            <text x="268" y="35" font-weight="700">9 / 1</text>
+
+            <text x="0" y="58" font-weight="600">Tarea principal: Sin problemas (80%) / Con detalle (20%)</text>
+            <rect x="0" y="64" width="208" height="14" rx="4" fill="#173b32"/>
+            <rect x="210" y="64" width="52" height="14" rx="4" fill="#d29049"/>
+            <text x="268" y="75" font-weight="700">8 / 2</text>
+
+            <text x="0" y="98" font-weight="600">Adaptación visual: Perfecto (70%) / Detalles menores (30%)</text>
+            <rect x="0" y="104" width="182" height="14" rx="4" fill="#173b32"/>
+            <rect x="184" y="104" width="78" height="14" rx="4" fill="#d29049"/>
+            <text x="268" y="115" font-weight="700">7 / 3</text>
+          </g>
+        </svg>
+      </div>
+    </div>
+
+    <h2>Tabulación completa de respuestas (10 participantes)</h2>
+    <table>
+      <thead>
+        <tr>
+          <th style="width:4%;">#</th>
+          <th style="width:10%;">Dispositivo</th>
+          <th style="width:6%;">Clar.</th>
+          <th style="width:6%;">Nav.</th>
+          <th style="width:15%;">Tarea principal</th>
+          <th style="width:6%;">Est.</th>
+          <th style="width:13%;">Adaptación</th>
+          <th style="width:20%;">Lo que más gustó</th>
+          <th style="width:20%;">Mejoras / Comentarios</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><b>U1</b></td><td>Celular</td><td>4</td><td>5</td><td>Sí, sin problemas</td><td>5</td><td>Detalles menores</td>
+          <td>Intuitiva y ofrece detalles necesarios para elegir formación.</td>
+          <td>Muy completa para estar aún en desarrollo.</td>
+        </tr>
+        <tr>
+          <td><b>U2</b></td><td>Celular</td><td>3</td><td>4</td><td>Sí, sin problemas</td><td>4</td><td>Sí, perfecto</td>
+          <td>Organización de la información.</td>
+          <td>La cantidad de información a veces es mucha.</td>
+        </tr>
+        <tr>
+          <td><b>U3</b></td><td>Celular</td><td>4</td><td>4</td><td>Sí, sin problemas</td><td>4</td><td>Sí, perfecto</td>
+          <td>Flujo de pagos/inscripciones fluido y sencillo.</td>
+          <td>Sumar consejos para estimular motivación a estudiar.</td>
+        </tr>
+        <tr>
+          <td><b>U4</b></td><td>Celular</td><td>4</td><td>5</td><td>Sí, sin problemas</td><td>4</td><td>Sí, perfecto</td>
+          <td>—</td><td>—</td>
+        </tr>
+        <tr>
+          <td><b>U5</b></td><td>PC</td><td>5</td><td>4</td><td>Con alguna dificultad</td><td>4</td><td>Detalles menores</td>
+          <td>Ofrece mucha variedad.</td>
+          <td>Demasiada información por todos lados; preferiría más minimalismo.</td>
+        </tr>
+        <tr>
+          <td><b>U6</b></td><td>Celular</td><td>5</td><td>5</td><td>Sí, sin problemas</td><td>5</td><td>Sí, perfecto</td>
+          <td>Fácil de navegar, cómoda y sencilla para buscar e inscribirse.</td>
+          <td>No mejoraría nada, cómoda e intuitiva.</td>
+        </tr>
+        <tr>
+          <td><b>U7</b></td><td>Celular</td><td>4</td><td>4</td><td>Con alguna dificultad</td><td>4</td><td>Sí, perfecto</td>
+          <td>Estética.</td>
+          <td>Agregar un curso de ciberseguridad.</td>
+        </tr>
+        <tr>
+          <td><b>U8</b></td><td>Celular</td><td>4</td><td>5</td><td>Sí, sin problemas</td><td>5</td><td>Sí, perfecto</td>
+          <td>La interfaz.</td><td>—</td>
+        </tr>
+        <tr>
+          <td><b>U9</b></td><td>Celular</td><td>4</td><td>5</td><td>Sí, sin problemas</td><td>5</td><td>Detalles menores</td>
+          <td>—</td><td>—</td>
+        </tr>
+        <tr>
+          <td><b>U10</b></td><td>Celular</td><td>4</td><td>4</td><td>Sí, sin problemas</td><td>3</td><td>Sí, perfecto</td>
+          <td>Cursos pagos y gratuitos, y descarga de constancia al finalizar.</td>
+          <td>Así está perfecto.</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <div class="callout avoid-break">
+      <strong>Lectura diagnóstica de los resultados:</strong> El 90% de los usuarios accedió desde celular, confirmando que la experiencia móvil es el eje crítico del proyecto. La <em>Navegación y filtros</em> obtuvo el puntaje más alto (4,50/5), mientras que el principal foco de fricción detectado fue la <strong>densidad informativa</strong> (U2, U5) y <strong>detalles visuales menores</strong> en algunas tarjetas y pantallas de cierre (30%: U1, U5, U9). Ningún usuario abandonó la tarea principal.
+    </div>
+  </section>
+
+  <!-- ==================== SECCIÓN 4: CORRECCIONES E ITERACIÓN ==================== -->
+  <section class="page-break">
+    <h1 class="sec-title"><span class="sec-num">04</span>Correcciones del Parcial e Iteraciones Aplicadas</h1>
+
+    <h2>4.1 Correcciones estructurales del parcial (pre-encuesta y base funcional)</h2>
+    <table>
+      <thead>
+        <tr>
+          <th style="width:24%;">Área / Pantalla</th>
+          <th style="width:38%;">Problema detectado</th>
+          <th style="width:38%;">Solución implementada</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><b>Tarjetas de cursos y detalle</b><br><code>index.html</code>, <code>explorar-cursos.html</code>, <code>detalle-curso.html</code></td>
+          <td>Alturas desparejas, múltiples badges superpuestos, botones de guardado sin función y menciones a docentes ficticios en lugar de academias.</td>
+          <td>Unificación visual de cards (1 badge de modalidad con fondo blanco y borde de contraste), eliminación de bookmarks, visualización de la academia responsable y temario modular limpio sin emojis.</td>
+        </tr>
+        <tr>
+          <td><b>Páginas de Academias</b><br><code>academias.html</code>, <code>detalle-academia.html</code></td>
+          <td>Existía solo una página estática para Fundación Mirgor; las demás academias no tenían vista propia.</td>
+          <td>Refactorización de <code>academia-mirgor.html</code> a plantilla dinámica <code>detalle-academia.html?id=...</code> hidratada desde <code>academias.json</code> y <code>cursos.json</code> con filtros propios.</td>
+        </tr>
+        <tr>
+          <td><b>Flujo de Checkout (3 pasos)</b><br><code>checkout-paso-1/2/3.html</code>, <code>checkout.js</code></td>
+          <td>Inconsistencias entre métodos de pago (Mercado Pago aparentaba cobrar antes del Paso 3), errores de CVV/cupón que aplastaban inputs y pérdida de curso en modo local.</td>
+          <td>Unificación del wizard de 3 pasos, acreditación consistente en Paso 3 para Tarjeta, Mercado Pago y Transferencia, mensajes de error inline sin colisión y carga garantizada vía <code>fallback-data.js</code>.</td>
+        </tr>
+        <tr>
+          <td><b>Flujo de Cursos Gratuitos</b><br><code>inscripcion-gratuita.html</code>, <code>confirmacion-gratuita.html</code></td>
+          <td>Los cursos con precio $0 atravesaban pantallas de pago con tarjeta innecesarias.</td>
+          <td>Creación de un flujo específico de 2 pasos (datos del alumno + confirmación inmediata) al que derivan automáticamente los cursos gratuitos.</td>
+        </tr>
+        <tr>
+          <td><b>Experiencia Móvil</b><br><code>css/responsive.css</code>, <code>js/filters.js</code></td>
+          <td>Filtros extensos ocupando toda la pantalla, dropdown de ordenamiento roto y métricas iniciales demasiado invasivas en celulares.</td>
+          <td>Modal de filtros a pantalla completa en móvil con cierre <code>X</code> centrado y contador vivo, ordenamiento alineado junto a Filtros, grilla compacta 2×2 de métricas y paginación real de 6 cursos.</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <h2>4.2 Mejoras implementadas a partir del feedback de usuarios y auditoría final</h2>
+    <table>
+      <thead>
+        <tr>
+          <th style="width:22%;">Origen del feedback</th>
+          <th style="width:36%;">Mejora aplicada en el código</th>
+          <th style="width:28%;">Archivos impactados</th>
+          <th style="width:14%;">Estado</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><b>Densidad de información / minimalismo</b> (U2, U5)</td>
+          <td>Eliminación de textos redundantes (<em>"arancel"</em> junto a precios, referencias a <em>"Ley 19.640"</em>), remoción de la barra de prototipo visible en páginas gratuitas y limpieza de bloques sobrantes en confirmación (colectivos/garita, requisitos de planta genéricos, mapa de referencia y bloque de soporte repetido).</td>
+          <td><code>index.html</code>, <code>pages/*.html</code>, <code>js/*.js</code>, <code>data/*.json</code>, <code>confirmacion.html</code></td>
+          <td><span class="badge-ok">Aplicada</span></td>
+        </tr>
+        <tr>
+          <td><b>Detalles visuales menores</b> (U1, U5, U9)</td>
+          <td>Rediseño del <em>Resumen de Facturación</em> (filas alineadas con separadores y total en línea), corrección de solapamiento en especificaciones del Paso 3 (Cohorte / 6 semanas), mejora de contraste y bordes en <em>Titular de la Matrícula</em> y <em>Medio de Pago</em>, y reemplazo de fotos estáticas de personas por insignias con iniciales dinámicas de cada academia.</td>
+          <td><code>confirmacion.html</code>, <code>checkout-paso-3.html</code>, <code>js/checkout.js</code></td>
+          <td><span class="badge-ok">Aplicada</span></td>
+        </tr>
+        <tr>
+          <td><b>Claridad de cierre de operación</b> (U1, U6, U10)</td>
+          <td>Incorporación de un <strong>cartel modal de Operación Confirmada</strong> al completar la inscripción (tanto paga como gratuita) y actualización del mensaje de confirmación indicando explícitamente que al correo registrado llegarán los horarios, accesos y pasos para proseguir con la cursada. Actualización de todas las fechas a <strong>Marzo 2027</strong> en adelante.</td>
+          <td><code>js/checkout.js</code>, <code>confirmacion.html</code>, <code>confirmacion-gratuita.html</code>, <code>data/cursos.json</code></td>
+          <td><span class="badge-ok">Aplicada</span></td>
+        </tr>
+      </tbody>
+    </table>
+
+    <h2>4.3 Sugerencias evaluadas y no aplicadas (justificación profesional)</h2>
+    <table>
+      <thead>
+        <tr>
+          <th style="width:24%;">Sugerencia recibida</th>
+          <th style="width:14%;">Decisión</th>
+          <th style="width:62%;">Justificación de criterio profesional de diseño</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><b>Agregar un curso de Ciberseguridad</b> (U7)</td>
+          <td><span class="badge-skip">No aplicada ahora</span></td>
+          <td>Es una solicitud de ampliación de catálogo (contenido) y no un problema de usabilidad de la interfaz. El catálogo actual de 16 cursos cubre 5 rubros representativos de Tierra del Fuego; al estar gestionado en <code>data/cursos.json</code>, sumar Ciberseguridad queda previsto como tarea trivial de contenido en una fase productiva sin requerir cambios de diseño.</td>
+        </tr>
+        <tr>
+          <td><b>Incluir consejos para estimular la motivación a estudiar</b> (U3)</td>
+          <td><span class="badge-skip">No aplicada</span></td>
+          <td>Entra en conflicto directo con el principal hallazgo crítico de la encuesta (U2 y U5 señalaron exceso de texto y pidieron una interfaz más minimalista). Agregar bloques editoriales motivacionales incrementaría el ruido visual y la carga cognitiva, perjudicando la Heurística #8 (<em>Diseño estético y minimalista</em>) y la escaneabilidad en celulares (90% de la audiencia).</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <h1 class="sec-title" style="margin-top:16px;"><span class="sec-num">05</span>Conclusiones</h1>
+    <p>
+      El proceso de validación con 10 usuarios reales confirmó la solidez funcional y estructural de <strong>capacitados.ar</strong>, alcanzando una tasa de finalización del <strong>100%</strong> y una valoración global de <strong>4,30 / 5</strong>, con especial destaque en la navegación y filtros (4,50 / 5). Las pruebas permitieron detectar de forma objetiva oportunidades concretas de simplificación visual y micro-interacciones de cierre que fueron resueltas en la iteración final, consolidando una interfaz clara, coherente y preparada tanto para escritorio como para uso intensivo en dispositivos móviles.
+    </p>
+
+    <div class="footer-note">
+      Informe Técnico de Usabilidad · capacitados.ar · Generado a partir de pruebas reales con usuarios y código en producción (GitHub Pages).
+    </div>
+  </section>
+
+</body>
+</html>

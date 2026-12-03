@@ -373,13 +373,13 @@ document.addEventListener('DOMContentLoaded', () => {
       gastroChip.style.display = isGastronomiaActive ? 'flex' : 'none';
     }
 
-    // Update top pills with mutual exclusivity
+    // Update top pills with mutual exclusivity (solo hijos directos, nunca divs internos)
     const horizontalPills = document.querySelector('[data-name="Horizontal Sector Pills"]');
     if (horizontalPills) {
-      horizontalPills.querySelectorAll('div, button, a').forEach((p) => {
+      Array.from(horizontalPills.children).forEach((p) => {
         p.classList.remove('bg-[#173b32]');
         p.classList.add('bg-[#e5f0eb]');
-        p.querySelectorAll('p').forEach((t) => {
+        p.querySelectorAll('div, p').forEach((t) => {
           t.classList.remove('text-white');
           t.classList.add('text-[#414845]');
         });
@@ -388,7 +388,7 @@ document.addEventListener('DOMContentLoaded', () => {
       if (activePill) {
         activePill.classList.remove('bg-[#e5f0eb]');
         activePill.classList.add('bg-[#173b32]');
-        activePill.querySelectorAll('p').forEach((t) => {
+        activePill.querySelectorAll('div, p').forEach((t) => {
           t.classList.remove('text-[#414845]');
           t.classList.add('text-white');
         });
@@ -540,8 +540,9 @@ document.addEventListener('DOMContentLoaded', () => {
 
         const label = cleanText(pill).toLowerCase();
 
-        // 1) On explorar-cursos.html, "Gastronomía Argentina" (32:6296) and "Todos los rubros" (32:6296-todos) toggle the Gastronomía catalog state
+        // 1) On explorar-cursos.html, si filters.js ya controla las pills, delegar totalmente
         if (pillGroup.getAttribute('data-name') === 'Horizontal Sector Pills') {
+          if (window.CapacitadosFiltersActive) return;
           const pnid = pill.getAttribute('data-node-id') || '';
           if (pnid === '32:6296') {
             setGastronomiaFilter(!isGastronomiaActive);
@@ -584,11 +585,14 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   });
 
-  // 5d. Custom stylish dropdown UI for pill/sort selects
-  document.querySelectorAll('select.real-select--pill, select.real-select--sort-inline').forEach((selectEl) => {
+  // 5d. Custom stylish dropdown UI for ALL .real-select elements (pill, sort, bare, field)
+  document.querySelectorAll('select.real-select').forEach((selectEl) => {
     if (selectEl.hasAttribute('data-custom-enhanced')) return;
     selectEl.setAttribute('data-custom-enhanced', 'true');
     selectEl.style.display = 'none';
+
+    const isBare = selectEl.classList.contains('real-select--bare');
+    const isField = selectEl.classList.contains('real-select--field');
 
     // Hide any sibling static chevron icon container
     const parentContainer = selectEl.parentElement;
@@ -600,7 +604,10 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     const wrapper = document.createElement('div');
-    wrapper.className = 'custom-select-wrapper';
+    wrapper.className =
+      'custom-select-wrapper' +
+      (isBare ? ' custom-select-wrapper--bare' : '') +
+      (isField ? ' custom-select-wrapper--field' : '');
 
     const trigger = document.createElement('button');
     trigger.type = 'button';
@@ -608,10 +615,8 @@ document.addEventListener('DOMContentLoaded', () => {
     trigger.setAttribute('aria-haspopup', 'listbox');
     trigger.setAttribute('aria-expanded', 'false');
 
-    const selectedOption = selectEl.options[selectEl.selectedIndex] || selectEl.options[0];
     const triggerText = document.createElement('span');
     triggerText.className = 'custom-select-label';
-    triggerText.textContent = selectedOption ? selectedOption.text : '';
 
     const arrowSvg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
     arrowSvg.setAttribute('width', '11');
@@ -627,49 +632,73 @@ document.addEventListener('DOMContentLoaded', () => {
     menu.className = 'custom-select-menu';
     menu.setAttribute('role', 'listbox');
 
-    Array.from(selectEl.options).forEach((opt, idx) => {
-      const item = document.createElement('div');
-      item.className = 'custom-select-item' + (idx === selectEl.selectedIndex ? ' is-selected' : '');
-      item.setAttribute('role', 'option');
-      item.setAttribute('data-value', opt.value);
+    function rebuildOptions() {
+      menu.innerHTML = '';
+      const opts = Array.from(selectEl.options);
+      const selIdx = selectEl.selectedIndex >= 0 ? selectEl.selectedIndex : 0;
+      triggerText.textContent = opts[selIdx] ? opts[selIdx].text : '';
 
-      const itemLabel = document.createElement('span');
-      itemLabel.textContent = opt.text;
-      item.appendChild(itemLabel);
+      opts.forEach((opt, idx) => {
+        const item = document.createElement('div');
+        item.className = 'custom-select-item' + (idx === selIdx ? ' is-selected' : '');
+        item.setAttribute('role', 'option');
+        item.setAttribute('data-value', opt.value);
 
-      const checkSvg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
-      checkSvg.setAttribute('class', 'item-check');
-      checkSvg.setAttribute('width', '13');
-      checkSvg.setAttribute('height', '13');
-      checkSvg.setAttribute('viewBox', '0 0 24 24');
-      checkSvg.setAttribute('fill', 'none');
-      checkSvg.setAttribute('stroke', 'currentColor');
-      checkSvg.setAttribute('stroke-width', '3');
-      checkSvg.setAttribute('stroke-linecap', 'round');
-      checkSvg.setAttribute('stroke-linejoin', 'round');
-      checkSvg.innerHTML = '<polyline points="20 6 9 17 4 12"></polyline>';
-      item.appendChild(checkSvg);
+        const itemLabel = document.createElement('span');
+        itemLabel.textContent = opt.text;
+        item.appendChild(itemLabel);
 
-      item.addEventListener('click', (e) => {
-        e.stopPropagation();
-        selectEl.selectedIndex = idx;
-        triggerText.textContent = opt.text;
-        menu.querySelectorAll('.custom-select-item').forEach((it) => it.classList.remove('is-selected'));
-        item.classList.add('is-selected');
-        wrapper.classList.remove('is-open');
-        trigger.setAttribute('aria-expanded', 'false');
-        selectEl.dispatchEvent(new Event('change', { bubbles: true }));
+        const checkSvg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+        checkSvg.setAttribute('class', 'item-check');
+        checkSvg.setAttribute('width', '13');
+        checkSvg.setAttribute('height', '13');
+        checkSvg.setAttribute('viewBox', '0 0 24 24');
+        checkSvg.setAttribute('fill', 'none');
+        checkSvg.setAttribute('stroke', 'currentColor');
+        checkSvg.setAttribute('stroke-width', '3');
+        checkSvg.setAttribute('stroke-linecap', 'round');
+        checkSvg.setAttribute('stroke-linejoin', 'round');
+        checkSvg.innerHTML = '<polyline points="20 6 9 17 4 12"></polyline>';
+        item.appendChild(checkSvg);
+
+        item.addEventListener('click', (e) => {
+          e.stopPropagation();
+          selectEl.selectedIndex = idx;
+          triggerText.textContent = opt.text;
+          menu.querySelectorAll('.custom-select-item').forEach((it) => it.classList.remove('is-selected'));
+          item.classList.add('is-selected');
+          wrapper.classList.remove('is-open');
+          trigger.setAttribute('aria-expanded', 'false');
+          selectEl.dispatchEvent(new Event('change', { bubbles: true }));
+        });
+
+        menu.appendChild(item);
       });
+    }
 
-      menu.appendChild(item);
+    rebuildOptions();
+
+    selectEl.addEventListener('change', () => {
+      const opts = Array.from(selectEl.options);
+      const selIdx = selectEl.selectedIndex >= 0 ? selectEl.selectedIndex : 0;
+      triggerText.textContent = opts[selIdx] ? opts[selIdx].text : '';
+      menu.querySelectorAll('.custom-select-item').forEach((it, i) => {
+        it.classList.toggle('is-selected', i === selIdx);
+      });
     });
+
+    const mo = new MutationObserver(() => rebuildOptions());
+    mo.observe(selectEl, { childList: true, subtree: true, characterData: true });
 
     trigger.addEventListener('click', (e) => {
       e.stopPropagation();
       const isOpen = wrapper.classList.toggle('is-open');
       trigger.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
       document.querySelectorAll('.custom-select-wrapper.is-open').forEach((other) => {
-        if (other !== wrapper) other.classList.remove('is-open');
+        if (other !== wrapper) {
+          other.classList.remove('is-open');
+          other.querySelector('.custom-select-trigger')?.setAttribute('aria-expanded', 'false');
+        }
       });
     });
 
@@ -802,31 +831,6 @@ document.addEventListener('DOMContentLoaded', () => {
       });
     });
   }
-
-  // 7. Collapsible Filters Sidebar on screens smaller than PC (<= 1024px)
-  document.querySelectorAll('[data-name="Aside - Left Sidebar Filters"]').forEach((aside) => {
-    if (aside.querySelector('.mobile-filter-toggle')) return;
-
-    const toggleBtn = document.createElement('button');
-    toggleBtn.type = 'button';
-    toggleBtn.className = 'mobile-filter-toggle';
-    toggleBtn.setAttribute('aria-expanded', 'false');
-    toggleBtn.innerHTML = '<svg class="inline-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="4" y1="6" x2="20" y2="6"></line><line x1="4" y1="12" x2="20" y2="12"></line><line x1="4" y1="18" x2="20" y2="18"></line><circle cx="8" cy="6" r="2" fill="currentColor"></circle><circle cx="16" cy="12" r="2" fill="currentColor"></circle><circle cx="10" cy="18" r="2" fill="currentColor"></circle></svg><span>Mostrar / Ocultar Filtros de Búsqueda</span>';
-
-    const filterBody = document.createElement('div');
-    filterBody.className = 'filters-body filters-collapsed-mobile';
-    while (aside.firstChild) {
-      filterBody.appendChild(aside.firstChild);
-    }
-
-    aside.appendChild(toggleBtn);
-    aside.appendChild(filterBody);
-
-    toggleBtn.addEventListener('click', () => {
-      const isCollapsed = filterBody.classList.toggle('filters-collapsed-mobile');
-      toggleBtn.setAttribute('aria-expanded', isCollapsed ? 'false' : 'true');
-    });
-  });
 
   // 8. Live countdown timer on reservation badges (08:41 / 14:32)
   document.querySelectorAll('span, p').forEach((el) => {

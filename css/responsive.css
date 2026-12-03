@@ -931,5 +931,193 @@
     cursor: pointer;
     box-shadow: 0 4px 12px rgba(23, 59, 50, 0.22);
   }
+
+  /* Detalle de Curso (móvil): ubicar la tarjeta de inscripción justo debajo del título y la foto */
+  [data-page="detalle-curso.html"] [data-node-id="29:1645"] {
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 24px !important;
+  }
+
+  [data-page="detalle-curso.html"] [data-node-id="29:1646"] {
+    display: contents !important;
+  }
+
+  [data-page="detalle-curso.html"] [data-node-id="29:1646"] > * {
+    order: 4;
+  }
+
+  [data-page="detalle-curso.html"] [data-node-id="29:1647"] {
+    order: 1 !important;
+  }
+
+  [data-page="detalle-curso.html"] [data-node-id="29:1686"] {
+    order: 2 !important;
+  }
+
+  [data-page="detalle-curso.html"] [data-node-id="29:1968"] {
+    order: 3 !important;
+    position: static !important;
+    width: 100% !important;
+  }
+
+  /* Checkout (móvil): mostrar el Resumen de Orden arriba del formulario en todos los pasos */
+  [data-page="checkout-paso-1.html"] [data-node-id="39:8913"],
+  [data-page="checkout-paso-2.html"] [data-node-id="39:9239"],
+  [data-page="checkout-paso-3.html"] [data-node-id="39:9590"] {
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 24px !important;
+  }
+
+  [data-page="checkout-paso-1.html"] [data-node-id="39:9047"],
+  [data-page="checkout-paso-2.html"] [data-node-id="39:9440"],
+  [data-page="checkout-paso-3.html"] [data-node-id="39:9730"],
+  [data-page="inscripcion-gratuita.html"] aside {
+    order: -1 !important;
+    position: static !important;
+    width: 100% !important;
+  }
+
+  /* Tarjeta de crédito (Paso 2): evitar recorte de VENCE/titular y compactar escala en móviles */
+  [data-node-id="39:9305"] {
+    padding: 20px 16px !important;
+    gap: 20px !important;
+  }
+
+  [data-node-id="39:9306"] {
+    width: 100% !important;
+    max-width: 380px !important;
+    height: auto !important;
+    min-height: 184px !important;
+    padding: 18px !important;
+    gap: 14px !important;
+  }
+
+  [data-node-id="39:9311"] {
+    width: 38px !important;
+    height: 28px !important;
+  }
+
+  [data-node-id="39:9317"] p {
+    font-size: 20px !important;
+    line-height: 26px !important;
+  }
+
+  [data-node-id="39:9323"] {
+    font-size: 16px !important;
+    letter-spacing: 2px !important;
+  }
+
+  [data-node-id="39:9323"] p {
+    font-size: 16px !important;
+    line-height: 22px !important;
+    letter-spacing: 2px !important;
+    white-space: nowrap !important;
+  }
+
+  [data-node-id="39:9324"] {
+    flex-direction: row !important;
+    flex-wrap: nowrap !important;
+    align-items: flex-end !important;
+    justify-content: space-between !important;
+    gap: 12px !important;
+    padding-top: 4px !important;
+  }
+
+  [data-node-id="39:9325"] {
+    min-width: 0 !important;
+    flex: 1 1 auto !important;
+    gap: 2px !important;
+  }
+
+  [data-node-id="39:9328"] p {
+    font-size: 13.5px !important;
+    line-height: 18px !important;
+    white-space: nowrap !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+  }
+
+  [data-node-id="39:9329"] {
+    width: auto !important;
+    flex-shrink: 0 !important;
+    align-items: flex-end !important;
+    gap: 2px !important;
+  }
+
+  [data-node-id="39:9332"] p {
+    font-size: 13.5px !important;
+    line-height: 18px !important;
+  }
+
+  /* Input número de tarjeta: más espacio horizontal para los 16 dígitos */
+  [data-node-id="39:9338"] {
+    padding-left: 42px !important;
+    padding-right: 88px !important;
+  }
+
+  /* Banners de resumen de curso en Checkout y Detalle: evitar cortes con títulos largos */
+  [data-node-id="39:9049"],
+  [data-node-id="39:9442"],
+  [data-node-id="39:9732"] {
+    height: auto !important;
+    min-height: 155px !important;
+  }
+
+  [data-node-id="39:9742"] p {
+    font-size: 17px !important;
+    line-height: 22px !important;
+  }
+
+  [data-page="detalle-curso.html"] [data-node-id="29:1687"] {
+    height: 240px !important;
+  }
+
+  /* Explorar Cursos (móvil): evitar desborde del contador de resultados y mantener Filtros + Ordenar en la 1ra fila */
+  [data-node-id="32:6321"] {
+    display: flex !important;
+    flex-direction: row !important;
+    flex-wrap: wrap !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    gap: 10px 12px !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    box-sizing: border-box !important;
+  }
+
+  [data-node-id="32:6321"] > .mobile-filter-trigger {
+    order: 1 !important;
+  }
+
+  [data-node-id="32:6321"] > [data-node-id="32:6338"],
+  [data-node-id="32:6321"] > .custom-select-wrapper {
+    order: 2 !important;
+    margin-left: auto !important;
+  }
+
+  [data-node-id="32:6322"] {
+    order: 3 !important;
+    flex: 1 1 100% !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    min-width: 0 !important;
+    display: flex !important;
+    flex-direction: row !important;
+    flex-wrap: wrap !important;
+    align-items: center !important;
+    gap: 8px !important;
+  }
+
+  [data-node-id="32:6323"],
+  [data-node-id="32:6324"],
+  [data-node-id="32:6324"] p {
+    width: 100% !important;
+    max-width: 100% !important;
+    min-width: 0 !important;
+    white-space: normal !important;
+    word-break: break-word !important;
+  }
 }
 

@@ -307,9 +307,11 @@
         const nid = pill.getAttribute('data-node-id') || '';
         const rubro = pillNodeToRubro[nid];
         const isActive = rubro === state.pillRubro;
-        pill.classList.remove('bg-[#173b32]', 'bg-[#e5f0eb]');
+        pill.style.userSelect = 'none';
+        pill.classList.remove('bg-[#173b32]', 'bg-[#e5f0eb]', 'bg-white');
         pill.classList.add(isActive ? 'bg-[#173b32]' : 'bg-[#e5f0eb]');
-        pill.querySelectorAll('div, p').forEach((el) => {
+        pill.querySelectorAll('div, p, span').forEach((el) => {
+          el.classList.remove('bg-[#e5f0eb]', 'bg-[#173b32]', 'bg-white');
           if (el.classList.contains('text-white') || el.classList.contains('text-[#414845]')) {
             el.classList.toggle('text-white', isActive);
             el.classList.toggle('text-[#414845]', !isActive);
@@ -567,30 +569,186 @@
           ? `Cursos y Talleres de ${state.pillRubro}`
           : 'Explorar Cursos y Talleres en Tierra del Fuego';
       }
-      if (activeChip && activeChipText) {
-        const hasFilter = state.pillRubro !== 'todos' || state.academiaParam || state.query.trim() !== '';
-        if (hasFilter) {
-          activeChipText.textContent = state.pillRubro !== 'todos'
-            ? state.pillRubro
-            : state.academiaParam
-              ? `Academia: ${state.academiaParam}`
-              : `Búsqueda: "${state.query.trim()}"`;
-          activeChip.style.display = 'flex';
-        } else {
-          activeChip.style.display = 'none';
-        }
+      // Renderizar chips dinámicos para TODOS los filtros activos (agrupados en 32:6322)
+      const chipsParent = document.querySelector('[data-node-id="32:6322"]');
+      const limpiarWrap = document.querySelector('[data-node-id="32:6335"]');
+      if (activeChip) activeChip.style.display = 'none';
+
+      const activeChips = [];
+      const uncheckByGroupVal = (group, val) => {
+        Object.entries(checkboxMap).forEach(([cid, cfg]) => {
+          if (cfg.group === group && cfg.value === val) {
+            const cb = document.querySelector(`input.real-checkbox[data-node-id="${cid}"]`);
+            if (cb) {
+              cb.checked = false;
+              cb.closest('label')?.classList.remove('filter-label-active');
+            }
+          }
+        });
+      };
+
+      if (state.query.trim() !== '') {
+        activeChips.push({
+          label: `Búsqueda: "${state.query.trim()}"`,
+          onRemove: () => {
+            state.query = '';
+            const inp = document.getElementById('explorar-search-input');
+            if (inp) inp.value = '';
+            applyCursosFilters();
+          }
+        });
+      }
+      if (state.academiaParam) {
+        activeChips.push({
+          label: `Academia: ${state.academiaParam}`,
+          onRemove: () => {
+            state.academiaParam = '';
+            applyCursosFilters();
+          }
+        });
       }
 
-      const activeFilterCount =
-        state.ciudades.size +
-        state.instituciones.size +
-        state.rubros.size +
-        state.modalidades.size +
-        state.turnos.size +
-        (state.soloGratuitos ? 1 : 0) +
-        (state.soloCuotas ? 1 : 0) +
-        (state.pillRubro !== 'todos' ? 1 : 0) +
-        (state.maxPrecio < 45000 ? 1 : 0);
+      const rubrosShown = new Set();
+      if (state.pillRubro !== 'todos') {
+        rubrosShown.add(state.pillRubro);
+        activeChips.push({
+          label: state.pillRubro,
+          onRemove: () => {
+            const removed = state.pillRubro;
+            state.pillRubro = 'todos';
+            state.rubros.delete(removed);
+            uncheckByGroupVal('rubro', removed);
+            syncSectorPillsUI();
+            applyCursosFilters();
+          }
+        });
+      }
+      state.rubros.forEach((val) => {
+        if (rubrosShown.has(val)) return;
+        activeChips.push({
+          label: val,
+          onRemove: () => {
+            state.rubros.delete(val);
+            uncheckByGroupVal('rubro', val);
+            applyCursosFilters();
+          }
+        });
+      });
+      state.ciudades.forEach((val) => {
+        activeChips.push({
+          label: val,
+          onRemove: () => {
+            state.ciudades.delete(val);
+            uncheckByGroupVal('ciudad', val);
+            applyCursosFilters();
+          }
+        });
+      });
+      state.instituciones.forEach((val) => {
+        activeChips.push({
+          label: val,
+          onRemove: () => {
+            state.instituciones.delete(val);
+            uncheckByGroupVal('institucion', val);
+            applyCursosFilters();
+          }
+        });
+      });
+      state.modalidades.forEach((val) => {
+        activeChips.push({
+          label: val,
+          onRemove: () => {
+            state.modalidades.delete(val);
+            uncheckByGroupVal('modalidad', val);
+            applyCursosFilters();
+          }
+        });
+      });
+      state.turnos.forEach((val) => {
+        activeChips.push({
+          label: `Turno ${val}`,
+          onRemove: () => {
+            state.turnos.delete(val);
+            uncheckByGroupVal('turno', val);
+            applyCursosFilters();
+          }
+        });
+      });
+      if (state.soloGratuitos) {
+        activeChips.push({
+          label: 'Gratuitos / Becados',
+          onRemove: () => {
+            state.soloGratuitos = false;
+            uncheckByGroupVal('gratuito', true);
+            applyCursosFilters();
+          }
+        });
+      }
+      if (state.soloCuotas) {
+        activeChips.push({
+          label: 'Con cuotas',
+          onRemove: () => {
+            state.soloCuotas = false;
+            uncheckByGroupVal('cuotas', true);
+            applyCursosFilters();
+          }
+        });
+      }
+      if (state.maxPrecio < 45000) {
+        activeChips.push({
+          label: `Hasta $${state.maxPrecio.toLocaleString('es-AR')}`,
+          onRemove: () => {
+            state.maxPrecio = 45000;
+            const slider = document.getElementById('explorar-precio-slider');
+            const labelEl = document.getElementById('explorar-precio-val');
+            if (slider) slider.value = '45000';
+            if (labelEl) labelEl.textContent = '$45.000+';
+            applyCursosFilters();
+          }
+        });
+      }
+
+      if (chipsParent) {
+        let dynHost = document.getElementById('explorar-active-chips');
+        if (!dynHost) {
+          dynHost = document.createElement('div');
+          dynHost.id = 'explorar-active-chips';
+          dynHost.style.cssText = 'display:flex;flex-wrap:wrap;align-items:center;gap:6px;max-width:100%;';
+          if (limpiarWrap && limpiarWrap.parentElement === chipsParent) {
+            chipsParent.insertBefore(dynHost, limpiarWrap);
+          } else {
+            chipsParent.appendChild(dynHost);
+          }
+        }
+        dynHost.innerHTML = '';
+        dynHost.style.display = activeChips.length ? 'flex' : 'none';
+        activeChips.forEach((chip) => {
+          const pill = document.createElement('span');
+          pill.style.cssText =
+            "display:inline-flex;align-items:center;gap:6px;background:#d9e6dc;color:#00251d;padding:4px 10px 4px 12px;border-radius:9999px;font-family:'Plus Jakarta Sans',sans-serif;font-size:12.5px;font-weight:600;line-height:1.3;max-width:100%;";
+          const txt = document.createElement('span');
+          txt.textContent = chip.label;
+          const xBtn = document.createElement('button');
+          xBtn.type = 'button';
+          xBtn.setAttribute('aria-label', `Quitar filtro ${chip.label}`);
+          xBtn.style.cssText =
+            'display:inline-flex;align-items:center;justify-content:center;width:18px;height:18px;padding:0;border:none;border-radius:9999px;background:rgba(0,37,29,0.1);color:#00251d;font-size:13px;font-weight:700;line-height:1;cursor:pointer;flex-shrink:0;';
+          xBtn.textContent = '×';
+          xBtn.addEventListener('click', (e) => {
+            e.preventDefault();
+            e.stopPropagation();
+            chip.onRemove();
+          });
+          pill.appendChild(txt);
+          pill.appendChild(xBtn);
+          dynHost.appendChild(pill);
+        });
+      }
+      if (limpiarWrap) {
+        limpiarWrap.style.display = activeChips.length ? 'flex' : 'none';
+      }
+
+      const activeFilterCount = activeChips.length;
       explorarMobileDrawer.update(result.length, activeFilterCount);
     }
 

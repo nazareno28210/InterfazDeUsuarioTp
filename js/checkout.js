@@ -176,8 +176,20 @@
   }
 
   function formatExpiry(digits) {
-    if (digits.length <= 2) return digits;
-    return digits.slice(0, 2) + '/' + digits.slice(2, 4);
+    if (!digits) return '';
+    let d = digits;
+    if (d.length === 1 && Number(d[0]) > 1) {
+      d = '0' + d;
+    }
+    if (d.length >= 2) {
+      let mm = Number(d.slice(0, 2));
+      if (mm === 0) mm = 1;
+      if (mm > 12) mm = 12;
+      const mmStr = String(mm).padStart(2, '0');
+      if (d.length === 2) return mmStr;
+      return mmStr + '/' + d.slice(2, 4);
+    }
+    return d;
   }
 
   function detectCardBrand(digits) {
@@ -707,14 +719,18 @@
       });
 
       const isCard = method === 'tarjeta';
-      if (cardGraphic) cardGraphic.style.display = isCard ? '' : 'none';
+      if (cardGraphic) {
+        if (isCard) cardGraphic.style.removeProperty('display');
+        else cardGraphic.style.setProperty('display', 'none', 'important');
+      }
       if (cardFieldsForm) {
-        // Ocultar solo los campos de tarjeta, manteniendo SIEMPRE visible la barra inferior con "Continuar a Revisión"
+        // Ocultar solo los campos de tarjeta (con !important para ganar a media queries mobile), manteniendo visible "Continuar a Revisión"
         const children = Array.from(cardFieldsForm.children);
         children.forEach((child, idx) => {
           const isActionsFooter = idx === children.length - 1 || (child.textContent || '').includes('Continuar a Revisión');
           if (!isActionsFooter) {
-            child.style.display = isCard ? '' : 'none';
+            if (isCard) child.style.removeProperty('display');
+            else child.style.setProperty('display', 'none', 'important');
           }
         });
       }
@@ -767,8 +783,16 @@
           }
           const expMatch = expiry.match(/^(\d{2})\/(\d{2})$/);
           if (!expMatch || Number(expMatch[1]) < 1 || Number(expMatch[1]) > 12) {
-            showFieldError(cardExpiryInput, 'Ingresá un vencimiento válido (MM/AA).');
+            showFieldError(cardExpiryInput, 'Ingresá un vencimiento válido entre 01 y 12 (MM/AA).');
             valid = false;
+          } else {
+            const expMonth = Number(expMatch[1]);
+            const expYear = 2000 + Number(expMatch[2]);
+            const now = new Date();
+            if (expYear < now.getFullYear() || (expYear === now.getFullYear() && expMonth < now.getMonth() + 1)) {
+              showFieldError(cardExpiryInput, 'La tarjeta ingresada está vencida.');
+              valid = false;
+            }
           }
           if (cvv.length < 3 || cvv.length > 4) {
             showFieldError(cardCvvInput, 'Ingresá un código de seguridad de 3 o 4 dígitos.');
@@ -845,6 +869,11 @@
     setNodeText('39:9740', curso.rubro);
     setNodeText('39:9742', curso.titulo);
     setNodeText('39:9749', curso.institucion);
+    const paso3InitEl = document.getElementById('paso3-academia-initials');
+    if (paso3InitEl) {
+      const words = String(curso.institucion || 'CA').replace(/[^A-Za-zÁÉÍÓÚáéíóúÑñ0-9\s]/g, ' ').trim().split(/\s+/).filter(Boolean);
+      paso3InitEl.textContent = (words.length >= 2 ? words[0][0] + words[1][0] : String(curso.institucion || 'CA').slice(0, 2)).toUpperCase();
+    }
     setNodeText('39:9751', curso.sede);
     setNodeText('39:9759', curso.cohorte || `Cohorte ${curso.ciudad}`);
     setNodeText('39:9764', curso.duracion);
@@ -853,7 +882,15 @@
 
     if (saved.nombre) setNodeText('39:9625', saved.nombre);
     if (saved.dni) setNodeText('39:9629', `DNI ${Number(saved.dni).toLocaleString('es-AR')}`);
+    const cuilPill = document.querySelector('[data-node-id="39:9632"]');
+    if (saved.cuil) {
+      setNodeText('39:9633', `CUIL / CUIT: ${saved.cuil}`);
+      if (cuilPill) cuilPill.style.display = 'inline-flex';
+    } else if (cuilPill) {
+      cuilPill.style.display = 'none';
+    }
     if (saved.email) setNodeText('39:9641', saved.email);
+    if (saved.telefono) setNodeText('39:9647', saved.telefono);
 
     if (saved.paymentMethod === 'mercadopago') {
       setNodeText('39:9670', 'Mercado Pago · Dinero en cuenta o QR');
@@ -896,6 +933,82 @@
     setNodeText('39:9780', total > 0 ? `${formatARS(total)} ARS` : 'Gratuito');
     setNodeText('39:9800', total > 0 ? `${formatARS(total)} ` : 'Gratuito');
     setNodeText('59:10809', total > 0 ? `${formatARS(total)} ARS` : 'Gratuito');
+
+    // Interceptar botón final para mostrar cartel de confirmación de operación
+    const confirmBtn = document.querySelector('[data-node-id="39:9724"]');
+    if (confirmBtn) {
+      confirmBtn.removeAttribute('href');
+      confirmBtn.setAttribute('data-wired', 'true');
+      confirmBtn.setAttribute('data-interactive', 'true');
+      confirmBtn.addEventListener(
+        'click',
+        (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          e.stopImmediatePropagation();
+          let payLabel = 'Tarjeta';
+          if (saved.paymentMethod === 'mercadopago') payLabel = 'Mercado Pago';
+          else if (saved.paymentMethod === 'transferencia') payLabel = 'Transferencia Bancaria';
+          showOperationConfirmedModal({
+            curso,
+            email: saved.email || 'tu correo registrado',
+            total,
+            paymentLabel: payLabel,
+            nextUrl: `confirmacion.html?id=${encodeURIComponent(curso.id)}`
+          });
+        },
+        true
+      );
+    }
+  }
+
+  function showOperationConfirmedModal({ curso, email, total, paymentLabel, nextUrl }) {
+    const existing = document.getElementById('op-confirmed-modal');
+    if (existing) existing.remove();
+
+    const overlay = document.createElement('div');
+    overlay.id = 'op-confirmed-modal';
+    overlay.setAttribute('role', 'dialog');
+    overlay.setAttribute('aria-modal', 'true');
+    overlay.setAttribute('aria-labelledby', 'op-confirmed-title');
+    overlay.style.cssText =
+      'position:fixed;inset:0;z-index:100001;background:rgba(0,37,29,0.62);backdrop-filter:blur(6px);display:flex;align-items:center;justify-content:center;padding:20px;box-sizing:border-box;';
+
+    const montoTexto =
+      total > 0 ? `${formatARS(total)} ARS · ${paymentLabel || 'Pago confirmado'}` : 'Gratuito · Beca 100%';
+
+    overlay.innerHTML = `
+      <div style="background:#ffffff;border-radius:28px;max-width:460px;width:100%;padding:28px 24px;box-shadow:0 24px 60px rgba(0,37,29,0.28);text-align:center;font-family:'Plus Jakarta Sans',sans-serif;color:#141e1b;">
+        <div style="width:64px;height:64px;border-radius:9999px;background:#d9e6dc;color:#173b32;display:inline-flex;align-items:center;justify-content:center;margin:0 auto 14px;">
+          <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>
+        </div>
+        <div style="display:inline-block;background:#ebf6f1;color:#173b32;font-size:11px;font-weight:800;letter-spacing:0.6px;text-transform:uppercase;padding:4px 12px;border-radius:9999px;margin-bottom:10px;">
+          Operación Confirmada
+        </div>
+        <h2 id="op-confirmed-title" style="font-family:'Bricolage Grotesque',sans-serif;font-size:24px;font-weight:700;color:#00251d;line-height:1.2;margin:0 0 10px 0;">
+          ¡Inscripción completada con éxito!
+        </h2>
+        <p style="font-size:14px;color:#414845;line-height:1.5;margin:0 0 16px 0;">
+          Tu vacante quedó reservada. A tu correo <strong>${email}</strong> llegará toda la información para proseguir con la cursada, horarios y accesos.
+        </p>
+        <div style="background:#f1fcf7;border:1px solid #d9e6dc;border-radius:16px;padding:12px 14px;text-align:left;font-size:13px;margin-bottom:20px;display:flex;flex-direction:column;gap:6px;">
+          <div><span style="color:#556159;">Curso:</span> <strong style="color:#00251d;">${curso.titulo}</strong></div>
+          <div><span style="color:#556159;">Operación:</span> <strong style="color:#173b32;">${montoTexto}</strong></div>
+        </div>
+        <button type="button" id="op-confirmed-go" style="width:100%;background:#00251d;color:#ffffff;border:none;border-radius:9999px;padding:14px 20px;font-family:'Plus Jakarta Sans',sans-serif;font-size:15px;font-weight:700;cursor:pointer;">
+          Ver constancia de inscripción →
+        </button>
+      </div>
+    `;
+
+    document.body.appendChild(overlay);
+    const goBtn = overlay.querySelector('#op-confirmed-go');
+    if (goBtn) {
+      goBtn.focus();
+      goBtn.addEventListener('click', () => {
+        window.location.href = nextUrl;
+      });
+    }
   }
 
   function printOfficialDocument(type, curso, saved, total) {
@@ -1059,12 +1172,32 @@
     setNodeText('39:9978', curso.titulo);
     setNodeText('39:9980', curso.descripcion);
     setNodeText('39:9988', curso.institucion);
+    const confInitEl = document.getElementById('conf-academia-initials');
+    if (confInitEl) {
+      const words = String(curso.institucion || 'CA').replace(/[^A-Za-zÁÉÍÓÚáéíóúÑñ0-9\s]/g, ' ').trim().split(/\s+/).filter(Boolean);
+      confInitEl.textContent = (words.length >= 2 ? words[0][0] + words[1][0] : String(curso.institucion || 'CA').slice(0, 2)).toUpperCase();
+    }
     setNodeText('39:9990', `${curso.rubro} · ${curso.ciudad}, Tierra del Fuego`);
     setNodeText('39:9998', `Sede ${curso.modalidad}`);
     setNodeText('39:10000', `${curso.sede} (${curso.ciudad}, Tierra del Fuego)`);
     setNodeText('39:10014', curso.horario || curso.horarioCorto || curso.duracion);
     if (saved.nombre) setNodeText('39:10071', saved.nombre);
+    setNodeText(
+      '39:10066',
+      saved.cuil || (saved.dni ? `DNI ${Number(saved.dni).toLocaleString('es-AR')}` : '—')
+    );
     if (saved.planCuotas) setNodeText('39:10076', saved.planCuotas);
+    let medioPagoLabel = 'Tarjeta de Crédito / Débito';
+    if (saved.paymentMethod === 'mercadopago') {
+      medioPagoLabel = 'Mercado Pago (Dinero en cuenta / QR)';
+    } else if (saved.paymentMethod === 'transferencia') {
+      medioPagoLabel = saved.transferRef
+        ? `Transferencia Bancaria (Ref. ${saved.transferRef})`
+        : 'Transferencia Bancaria';
+    } else if (saved.cardLast4) {
+      medioPagoLabel = `${saved.cardBrand || 'Tarjeta'} (•••• ${saved.cardLast4})`;
+    }
+    setNodeText('39:10081', medioPagoLabel);
     setNodeText('39:10085', total > 0 ? formatARS(total) : 'Gratuito');
 
     // Conectar botón "Descargar Constancia Oficial"
@@ -1193,7 +1326,13 @@
           totalFinal: 0
         });
 
-        window.location.href = `confirmacion-gratuita.html?id=${encodeURIComponent(curso.id)}`;
+        showOperationConfirmedModal({
+          curso,
+          email,
+          total: 0,
+          paymentLabel: 'Gratuito',
+          nextUrl: `confirmacion-gratuita.html?id=${encodeURIComponent(curso.id)}`
+        });
       });
     }
   }
