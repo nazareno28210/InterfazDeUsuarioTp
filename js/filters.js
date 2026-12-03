@@ -577,7 +577,7 @@
       const activeChips = [];
       const uncheckByGroupVal = (group, val) => {
         Object.entries(checkboxMap).forEach(([cid, cfg]) => {
-          if (cfg.group === group && cfg.value === val) {
+          if (cfg.group === group && (val === undefined || cfg.value === val)) {
             const cb = document.querySelector(`input.real-checkbox[data-node-id="${cid}"]`);
             if (cb) {
               cb.checked = false;
@@ -617,7 +617,7 @@
             const removed = state.pillRubro;
             state.pillRubro = 'todos';
             state.rubros.delete(removed);
-            uncheckByGroupVal('rubro', removed);
+            uncheckByGroupVal('rubros', removed);
             syncSectorPillsUI();
             applyCursosFilters();
           }
@@ -629,7 +629,7 @@
           label: val,
           onRemove: () => {
             state.rubros.delete(val);
-            uncheckByGroupVal('rubro', val);
+            uncheckByGroupVal('rubros', val);
             applyCursosFilters();
           }
         });
@@ -639,7 +639,7 @@
           label: val,
           onRemove: () => {
             state.ciudades.delete(val);
-            uncheckByGroupVal('ciudad', val);
+            uncheckByGroupVal('ciudades', val);
             applyCursosFilters();
           }
         });
@@ -649,7 +649,7 @@
           label: val,
           onRemove: () => {
             state.instituciones.delete(val);
-            uncheckByGroupVal('institucion', val);
+            uncheckByGroupVal('instituciones', val);
             applyCursosFilters();
           }
         });
@@ -659,7 +659,7 @@
           label: val,
           onRemove: () => {
             state.modalidades.delete(val);
-            uncheckByGroupVal('modalidad', val);
+            uncheckByGroupVal('modalidades', val);
             applyCursosFilters();
           }
         });
@@ -669,7 +669,7 @@
           label: `Turno ${val}`,
           onRemove: () => {
             state.turnos.delete(val);
-            uncheckByGroupVal('turno', val);
+            uncheckByGroupVal('turnos', val);
             applyCursosFilters();
           }
         });
@@ -679,7 +679,7 @@
           label: 'Gratuitos / Becados',
           onRemove: () => {
             state.soloGratuitos = false;
-            uncheckByGroupVal('gratuito', true);
+            uncheckByGroupVal('soloGratuitos');
             applyCursosFilters();
           }
         });
@@ -689,7 +689,7 @@
           label: 'Con cuotas',
           onRemove: () => {
             state.soloCuotas = false;
-            uncheckByGroupVal('cuotas', true);
+            uncheckByGroupVal('soloCuotas');
             applyCursosFilters();
           }
         });
